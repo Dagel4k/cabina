@@ -5,6 +5,24 @@
 
 ## ✅ Resuelto / funciona
 
+- **🪞 ESPEJO REAL (BLE lee + USB controla) — VIABLE, PROBADO EN HARDWARE (2026-11-28).**
+  Test `exploration/coexist.py`: con BLE conectado y empujando estado, abrir USB y mandar un
+  comando (gimbal_stop) **NO corta el push BLE** (Fase A 97 frames/3s → Fase B post-USB 101 frames/3s,
+  fps=60 estable, BLE vivo todo el tiempo). ⇒ los dos transportes coexisten de verdad.
+  - **Receta de LECTURA fiable por BLE** (`exploration/read_ble.py`): escanear por nombre
+    (`OsmoPocket4-XXXX`), conectar, `start_notify(fff4)` + `start_notify(fff5)`, `write fff4 [01,00]`,
+    auth **simple** = `0x07/0x45` con `PackString("000000000000000")+PackString("0000")` **(SIN el paso
+    `0x07/0x39 f6`)**. Entonces la cámara empuja ~32 frames/s con `flag=0x00`: `0x02/0x81` (shot params,
+    **fps real = byte14**: 01=24 03=30 06=60), `0x02/0x87` (metering), `0x02/0xdc` (estado), `0x04/*` (gimbal).
+  - **GOTCHA**: el paso `0x07/0x39 f6` (que hacía `pair_replicate.py`) **CALLA el push** → no usarlo para leer.
+  - El push llega aun con PairingStatus `0002` (sin autorizar); con `0001` llegan más frames.
+  - Nota USB: usar **un handle USB persistente** (no abrir/cerrar por comando); dos `try_open` seguidos
+    muy rápido dieron un fallo transitorio (la Fase C falló al reclamar), pero el push BLE siguió igual.
+  - **MAC**: no está fija en el repo (placeholder `AA:BB:..`); se descubre por nombre. La de Daniel hoy:
+    `OsmoPocket4-XXXX` / `XX:XX:XX:XX:XX:XX`.
+  - Entorno: venv del proyecto en `.venv` (bleak 3.1, pyusb 1.3, fastapi/uvicorn). Correr con `.venv\Scripts\python`.
+
+
 - **🎉 CONTROL DE VIDEO DESDE LA PC — CONFIRMADO EN HARDWARE (2026-11-28).** Mandando
   `0x02/0x18` por **USB-C, iface 4** (host USB `0x2a` → cámara `0x01`), con payload de **5 bytes
   `[res_code, fps_code, 0, 0, 0]`**, la cámara **cambia de modo de grabación** (Daniel confirmó el
