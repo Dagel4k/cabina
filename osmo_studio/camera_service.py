@@ -86,17 +86,14 @@ class CameraService:
     # ---- grabación (estado inferido; el comando real es un toggle) ----
     def record_start(self):
         with self._lock:
-            if self._recording != "on":
-                r = self.do("record_toggle")
-                self._recording = "on" if r.get("ok") else "unknown"
+            r = self.do("record", True)  # [0x01] = iniciar (explícito, no toggle)
+            self._recording = "on" if r.get("ok") else "unknown"
             return self.status()
 
     def record_stop(self):
         with self._lock:
-            # Toggle ciego: manda stop si creemos que graba o si no estamos seguros.
-            if self._recording in ("on", "unknown"):
-                r = self.do("record_toggle")
-                self._recording = "off" if r.get("ok") else "unknown"
+            r = self.do("record", False)  # [0x00] = parar; seguro de mandar siempre
+            self._recording = "off" if r.get("ok") else "unknown"
             return self.status()
 
     # ---- lector de telemetría en segundo plano (link-alive) ----

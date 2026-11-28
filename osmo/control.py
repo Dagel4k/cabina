@@ -249,10 +249,11 @@ class Pocket4:
         resp = self.send(0x02, 0x18, bytes([rc, fc, 0, 0, 0]))
         return self._ok(resp), resp
 
-    # ---- grabación (TOGGLE: alterna grabar/parar) ----
-    def record_toggle(self):
-        """Alterna grabación. OJO: es toggle; verifica el estado (pantalla)."""
-        return self.send(0x02, 0x02, b"\x01")
+    # ---- grabación: NO es toggle. [0x01]=iniciar, [0x00]=parar (CONFIRMADO). ----
+    def record(self, on):
+        """on=True inicia grabación (0x02/0x02 [0x01]); on=False la para ([0x00]).
+        Parar es idempotente (si no graba responde 'df'); nunca inicia por accidente."""
+        return self.send(0x02, 0x02, bytes([0x01 if on else 0x00]))
 
     # ---- modo de cámara (video/foto/slowmo/timelapse) ----
     def set_mode_profile(self, mode):
@@ -365,7 +366,8 @@ def _cli():
     v = sub.add_parser("video")
     v.add_argument("res")
     v.add_argument("fps", type=int)
-    sub.add_parser("record")
+    rc = sub.add_parser("record")
+    rc.add_argument("state", choices=["on", "off"])
     sub.add_parser("photo")
     md = sub.add_parser("mode")
     md.add_argument("profile", choices=list(MODE_PROFILE))
@@ -388,7 +390,7 @@ def _cli():
         if a.cmd == "video":
             print(cam.set_video(a.res, a.fps))
         elif a.cmd == "record":
-            print("toggle grabación (verifica pantalla):", cam.record_toggle())
+            print(cam.record(a.state == "on"))
         elif a.cmd == "photo":
             print(cam.photo())  # cambia a foto, dispara, vuelve a video
         elif a.cmd == "mode":

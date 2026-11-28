@@ -59,8 +59,8 @@ class FakeCamera:
     def take_photo(self):
         return self._rec("take_photo", ())
 
-    def record_toggle(self):
-        return self._rec("record_toggle", ())
+    def record(self, on):
+        return self._rec("record", (on,))
 
     def gimbal_speed(self, yaw=0.0, roll=0.0, pitch=0.0):
         return self._rec("gimbal_speed", (yaw, roll, pitch))

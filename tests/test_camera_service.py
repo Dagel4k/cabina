@@ -51,10 +51,10 @@ def test_do_interprets_rejection_json_safe(fake_camera, fake_factory):
 
 
 def test_record_unknown_on_toggle_failure(fake_camera, fake_factory):
-    def boom():
+    def boom(*a):
         raise RuntimeError("usb desconectado")
 
-    fake_camera.record_toggle = boom
+    fake_camera.record = boom
     svc = CameraService(factory=fake_factory)
     svc._recording = "on"
     st = svc.record_stop()
