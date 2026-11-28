@@ -89,7 +89,8 @@ trustworthy video-mode indicator over BLE.
 
 - Replicating DJI Mimo's exact `SetPairingPIN` (identifier + PIN + trailing `01 01`) makes the
   camera answer `PairingStatus = 0x0001` (**authorized**), vs `0x0002` with a wrong/partial pairing.
-  See `exploration/pair_replicate.py`. The pairing PIN is a per-session token (seen `1987`, `4618`).
+  See `exploration/pair_replicate.py`. The pairing identifier/PIN are per-device/per-session values;
+  the scripts ship with placeholders (`ADDR`, `IDENT`, `PIN`) — fill in your own camera's.
 - **But `cmd_set=0x02 cmd_id=0x18` ("Video Format Set") still returns `0xe0` even when authorized**,
   for every payload tried (14-variant sweep). So `0xe0` was never an auth problem.
 - Two tight HCI captures (change resolution in Mimo, then force-close it) show **no resolution
