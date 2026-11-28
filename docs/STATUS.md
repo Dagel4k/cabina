@@ -37,14 +37,16 @@
   - **GOTCHA rate-limit**: mandar muchos `set_video` inválidos seguidos **bloquea** la cámara (todo `ee`,
     incluso combos válidos). El barrido debe ser gentil (pocos, con pausa, volviendo a un modo bueno).
 
-- **💤 KEEP-ALIVE (anti auto-apagado) — IMPLEMENTADO, PENDIENTE DE VERIFICAR:**
+- **💤 KEEP-ALIVE (anti auto-apagado) — ✅ VERIFICADO EN HARDWARE (2026-11-28):**
+  - **CONFIRMADO**: con el servidor corriendo (latido `0x00/0x0e` cada 20s) la cámara se mantuvo
+    **4 min quieta sin una sola caída** (usb+ble vivos). Ya se puede trabajar sin tocar la cámara.
   - La cámara se **auto-apaga** tras ~minutos sin actividad (primero standby = interfaces USB "Unknown",
     luego power-off = desaparece de USB). Durante los barridos (comandos cada 1-3s) se mantiene despierta.
   - Comando: **`heartbeat()` = `0x00/0x0e` (dji_general_heartbeat_req) a rcv=0x00** (a rcv=0x01/0x08 da `e0`;
     a rcv=0x00 no se rechaza, sin respuesta = broadcast). `CameraService.start_heartbeat()` lo manda cada 20s.
-  - **NO verificado end-to-end**: la cámara se durmió/apagó en un hueco de edición antes de validar que el
-    latido la mantiene. Validar: encender cámara + servidor corriendo + esperar >3 min + ver que sigue viva.
-    Si el latido solo no basta, alternativa: mandar un comando benigno procesado (p.ej. `gimbal_stop`) periódico.
+  - Validado con `exploration/`-style watcher (poll /api/status 4 min, 0 caídas). El latido `0x00/0x0e`
+    solo basta; no hizo falta el fallback de `gimbal_stop`. Ojo: tras matar el servidor, el BLE de la
+    cámara tarda ~8s en re-anunciarse (dar margen antes de reconectar).
 
 
 - **🎉 CONTROL DE VIDEO DESDE LA PC — CONFIRMADO EN HARDWARE (2026-11-28).** Mandando
