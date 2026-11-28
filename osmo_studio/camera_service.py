@@ -75,6 +75,39 @@ class CameraService:
             self._recording = "off"
             return self.status()
 
+    # ---- lector de telemetría en segundo plano (link-alive) ----
+    def poll_once(self):
+        """Lee push una vez bajo el lock; si llega algo, marca link vivo."""
+        with self._lock:
+            cam = self._cam
+            if cam is None:
+                return
+            try:
+                frames = cam.read_push(0.05)
+            except Exception:
+                return
+            if frames:
+                self._last_push = time.time()
+
+    def start_reader(self, interval=0.3):
+        if self._reader is not None:
+            return
+        stop = threading.Event()
+
+        def loop():
+            while not stop.is_set():
+                self.poll_once()
+                stop.wait(interval)
+
+        t = threading.Thread(target=loop, daemon=True)
+        t.start()
+        self._reader, self._reader_stop = t, stop
+
+    def stop_reader(self):
+        if self._reader_stop is not None:
+            self._reader_stop.set()
+            self._reader = self._reader_stop = None
+
     # ---- estado ----
     def status(self):
         with self._lock:
