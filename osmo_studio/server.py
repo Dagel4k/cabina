@@ -1,0 +1,100 @@
+"""FastAPI: API local de control sobre CameraService + PresetStore.
+
+REST para comandos puntuales; el WebSocket del gimbal se añade en server_ws.
+`create_app(service, store)` es inyectable para los tests.
+"""
+
+import os
+
+from fastapi import FastAPI, Body
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from .camera_service import CameraService
+from .presets import PresetStore, apply_preset
+
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+
+
+def create_app(service=None, store=None):
+    service = service or CameraService()
+    store = store or PresetStore()
+    app = FastAPI(title="Osmo Studio")
+    app.state.service = service
+    app.state.store = store
+
+    @app.get("/api/status")
+    def status():
+        return service.status()
+
+    @app.post("/api/connect")
+    def connect():
+        return service.connect()
+
+    @app.post("/api/mode")
+    def set_mode(body: dict = Body(...)):
+        return service.do("set_mode_profile", body["profile"])
+
+    @app.post("/api/video")
+    def set_video(body: dict = Body(...)):
+        return service.do("set_video", body["resolution"], body["fps"])
+
+    @app.post("/api/exposure")
+    def set_exposure(body: dict = Body(...)):
+        results = {}
+        if "exposure_mode" in body:
+            results["exposure_mode"] = service.do(
+                "set_exposure_mode", body["exposure_mode"]
+            )
+        if "iso" in body:
+            results["iso"] = service.do("set_iso", body["iso"])
+        if "shutter" in body:
+            results["shutter"] = service.do("set_shutter", body["shutter"])
+        if "ev" in body:
+            results["ev"] = service.do("set_ev", body["ev"])
+        if "wb" in body:
+            results["wb"] = service.do("set_white_balance", body["wb"])
+        return {"ok": True, "results": results, "status": service.status()}
+
+    @app.post("/api/record")
+    def record(body: dict = Body(...)):
+        if body.get("action") == "start":
+            return service.record_start()
+        return service.record_stop()
+
+    @app.post("/api/photo")
+    def photo():
+        return service.do("take_photo")
+
+    @app.get("/api/presets")
+    def list_presets():
+        return {"presets": store.list()}
+
+    @app.post("/api/presets")
+    def save_preset(body: dict = Body(...)):
+        store.save(body["name"], body.get("profile", {}))
+        return {"presets": store.list()}
+
+    @app.delete("/api/presets/{name}")
+    def delete_preset(name: str):
+        store.delete(name)
+        return {"presets": store.list()}
+
+    @app.post("/api/presets/{name}/apply")
+    def apply_named(name: str):
+        prof = store.get(name)
+        if prof is None:
+            return JSONResponse({"ok": False, "reason": "not_found"}, status_code=404)
+        return apply_preset(service, prof)
+
+    @app.get("/")
+    def index():
+        idx = os.path.join(STATIC_DIR, "index.html")
+        if os.path.exists(idx):
+            return FileResponse(idx)
+        return JSONResponse({"ok": True, "app": "Osmo Studio", "ui": "pendiente"})
+
+    if os.path.isdir(STATIC_DIR):
+        app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    return app

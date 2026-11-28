@@ -2,3 +2,5 @@ bleak>=0.22
 pyusb>=1.2
 libusb-package>=1.0
 pyelftools>=0.31
+fastapi>=0.110
+uvicorn>=0.27
