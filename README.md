@@ -48,10 +48,11 @@ python tools/listen.py      # connect, handshake, print decoded live telemetry
 
 ## Roadmap
 
-- [ ] Decode the `Video Format Set` (`0x02/0x18`) write command from a DJI Mimo capture.
-- [ ] Complete the pairing/auth handshake so the camera accepts writes (currently returns `0xe0`).
-- [ ] Set resolution / fps / ISO / white balance from the PC.
-- [ ] Gimbal control.
+- [x] Connect + authenticate over BLE (replicate Mimo pairing → `PairingStatus 0x0001`).
+- [x] Read full camera state and decode the resolution map.
+- [ ] **Resolution/settings live on the camera's Wi-Fi channel, not BLE** — capture it with PCAPdroid (see [docs/CAPTURE_WIFI.md](docs/CAPTURE_WIFI.md)).
+- [ ] Replicate the resolution/settings command over Wi-Fi.
+- [ ] Gimbal control over BLE.
 - [ ] Test out-of-menu modes (the "open-gate" question).
 
 ## Credits

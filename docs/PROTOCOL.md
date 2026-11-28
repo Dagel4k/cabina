@@ -77,19 +77,24 @@ fragmented (>MTU) frames before scanning.
 Resolution codes (confirmed): `0x0a`=1080 vertical, `0x10`=1080 horizontal,
 `0x42`=3K vertical, `0x6c`=4K horizontal. Orientation is **physical** (rotate the gimbal), not a menu toggle.
 
-## 5. Writing (the open question)
+## 5. Writing — auth solved; resolution lives on Wi-Fi
 
-- Write command is `cmd_set=0x02 cmd_id=0x18` **"Video Format Set"** (`0x19` = Get). The public
-  dissector names it but has no payload layout.
-- It must be addressed to the **WIFI/control module `0x07`** (the CAMERA `0x01` ignores it).
-- Every payload tried so far is rejected with response code **`0xe0`** — including recognized
-  resolution values. A 14-variant sweep produced no `0x00` (success), so the blocker is a
-  **precondition, not the payload format**. Leading hypotheses:
-  1. The session is not fully paired/authorized (`PairingStatus 0x0002`); writes need completed auth.
-  2. The camera locks the format while a controller is connected (it reverts to 4K on connect).
-- Next: capture DJI Mimo (Android Bluetooth HCI snoop) to see the exact auth sequence and the
-  working `0x18` payload. The `tools/btsnoop_duml.py` scanner extracts DUML frames from any
-  bugreport/snoop file by CRC (no HCI/ATT parsing needed).
+- Replicating DJI Mimo's exact `SetPairingPIN` (identifier + PIN + trailing `01 01`) makes the
+  camera answer `PairingStatus = 0x0001` (**authorized**), vs `0x0002` with a wrong/partial pairing.
+  See `exploration/pair_replicate.py`. The pairing PIN is a per-session token (seen `1987`, `4618`).
+- **But `cmd_set=0x02 cmd_id=0x18` ("Video Format Set") still returns `0xe0` even when authorized**,
+  for every payload tried (14-variant sweep). So `0xe0` was never an auth problem.
+- Two tight HCI captures (change resolution in Mimo, then force-close it) show **no resolution
+  command of any kind over BLE** — only pairing, setup (`0x02/0x8e → DM36X` payload `00011c00`,
+  likely "start live view") and gimbal telemetry.
+- **Conclusion: camera settings (resolution, recording, live view) travel over the camera's Wi-Fi
+  control channel (`_oculusal_sp`, first seen during the USB/RNDIS recon), not BLE.** BLE carries
+  pairing, gimbal and state only. This is why the BLE `0x18` always answered `0xe0`.
+- Next: capture Mimo↔camera Wi-Fi with PCAPdroid (see `docs/CAPTURE_WIFI.md`) to read the real
+  resolution command, then replicate it over the Wi-Fi channel.
+
+Tooling: `tools/btsnoop_att.py` parses a bugreport/btsnoop properly (HCI→L2CAP→ATT reassembly) and
+decodes all DUML; `tools/btsnoop_duml.py` is the simpler contiguous-CRC scanner (also works on a raw `.pcap`).
 
 ## Open questions
 
