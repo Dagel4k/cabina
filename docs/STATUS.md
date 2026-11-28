@@ -5,6 +5,16 @@
 
 ## ✅ Resuelto / funciona
 
+- **🎉 CONTROL DE VIDEO DESDE LA PC — CONFIRMADO EN HARDWARE (2026-11-28).** Mandando
+  `0x02/0x18` por **USB-C, iface 4** (host USB `0x2a` → cámara `0x01`), con payload de **5 bytes
+  `[res_code, fps_code, 0, 0, 0]`**, la cámara **cambia de modo de grabación** (Daniel confirmó el
+  cambio en pantalla). Respuesta `0x00` = combo (res,fps) soportado y aplicado; `0xee` = combo no
+  soportado/ inválido en el contexto actual. Herramienta: `exploration/usb_duml.py setvideo <res> <fps>`.
+  Requiere WinUSB (Zadig) en la iface 4 (y 5–7). fps = identidad (`0x03`=30, `0x01`=24).
+  **Pendiente de afinar:** el mapa exacto de `res_code`→modo (p.ej. `0x6c` resultó = **3K vertical**,
+  no 4K; los códigos del SET difieren de los del status byte13) y que la validez del combo depende
+  del **contexto** (orientación/ratio actual). Detector de modo: el push **`0x02/0xdc` cambia** con
+  el modo (usarlo para mapear).
 - **BLE sin emparejar en el SO** (servicio `fff0`; `fff5` write, `fff4` notify).
 - **Auth/pairing replicado** como Mimo → `PairingStatus 0x0001` (autorizado).
 - **Lectura de estado en vivo**: `0x02/0x81` (shot params), `0x02/0x87` (metering),
