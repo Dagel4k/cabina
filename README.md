@@ -13,6 +13,9 @@ speaking DJI's internal **DUML** protocol directly — no DJI Mimo app, no accou
 - **Decodes live telemetry**: gimbal attitude, camera state, device info, battery, etc.
 - **Reads full camera state** (`Camera Shot Params`, cmd `0x02/0x81`) and decodes resolution, fps, ISO, aspect ratio and more.
 - **Reverse-engineered the resolution map** of the Pocket 4 (below).
+- **Joins the camera's own Wi-Fi from the PC** and finds its DUML-over-TCP control port (7001).
+- **Extracted the full DUML command table (320 commands)** from the SDK — see [docs/DUML_COMMANDS.md](docs/DUML_COMMANDS.md).
+- **Confirmed the resolution command**: `cmd_set 0x02, cmd_id 0x18` (`set_camera_video_format`).
 
 ## Resolution map (confirmed on real hardware)
 
@@ -44,14 +47,17 @@ python tools/listen.py      # connect, handshake, print decoded live telemetry
 - `osmo/duml.py` — the protocol: CRC, frame build/parse, address + resolution tables.
 - `tools/` — runnable tools (scan, listen, capture, log parser).
 - `exploration/` — the raw step-by-step scripts used during reverse engineering (kept for reference; some have a hard-coded device address).
-- `docs/PROTOCOL.md` — everything reverse-engineered: frame format, CRC params, pairing handshake, command IDs, open questions.
+- `docs/PROTOCOL.md` — everything reverse-engineered: frame format, CRC params, pairing handshake, Wi-Fi channel, command IDs, open questions.
+- `docs/DUML_COMMANDS.md` — the 320-command DUML table extracted from the SDK.
 
 ## Roadmap
 
 - [x] Connect + authenticate over BLE (replicate Mimo pairing → `PairingStatus 0x0001`).
 - [x] Read full camera state and decode the resolution map.
-- [ ] **Resolution/settings live on the camera's Wi-Fi channel, not BLE** — capture it with PCAPdroid (see [docs/CAPTURE_WIFI.md](docs/CAPTURE_WIFI.md)).
-- [ ] Replicate the resolution/settings command over Wi-Fi.
+- [x] Join the camera's Wi-Fi from the PC; find the DUML-over-TCP control port (7001).
+- [x] Extract the DUML command table and confirm `set_camera_video_format` = `0x02/0x18`.
+- [ ] Pin down the `0x18` request payload (DM36X `0x08` answers `00` — needs a definitive re-test with a different mode).
+- [ ] Decode the `cmd_set 0x21` topic/protobuf path (likely where modern settings actually apply).
 - [ ] Gimbal control over BLE.
 - [ ] Test out-of-menu modes (the "open-gate" question).
 
