@@ -50,3 +50,31 @@ def test_apply_preset_endpoint(client):
     assert "look" in c.get("/api/presets").json()["presets"]
     c.post("/api/presets/look/apply")
     assert ("set_iso", (800,)) in fake.calls
+
+
+def test_ws_gimbal_sends_speed(client):
+    import time
+
+    c, fake = client
+    with c.websocket_connect("/ws/gimbal") as ws:
+        ws.send_json({"yaw": 30})
+        time.sleep(0.2)
+    assert any(x[0] == "gimbal_speed" for x in fake.calls)
+
+
+def test_ws_disconnect_stops_gimbal(client):
+    import time
+
+    c, fake = client
+    with c.websocket_connect("/ws/gimbal") as ws:
+        ws.send_json({"yaw": 10})
+        time.sleep(0.1)
+    time.sleep(0.2)
+    assert any(x[0] == "gimbal_stop" for x in fake.calls)
+
+
+def test_index_served(client):
+    c, _ = client
+    r = c.get("/")
+    assert r.status_code == 200
+    assert "Osmo Studio" in r.text

@@ -4,9 +4,10 @@ REST para comandos puntuales; el WebSocket del gimbal se añade en server_ws.
 `create_app(service, store)` es inyectable para los tests.
 """
 
+import asyncio
 import os
 
-from fastapi import FastAPI, Body
+from fastapi import FastAPI, Body, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -86,6 +87,35 @@ def create_app(service=None, store=None):
         if prof is None:
             return JSONResponse({"ok": False, "reason": "not_found"}, status_code=404)
         return apply_preset(service, prof)
+
+    @app.websocket("/ws/gimbal")
+    async def ws_gimbal(ws: WebSocket):
+        await ws.accept()
+        try:
+            while True:
+                try:
+                    msg = await asyncio.wait_for(ws.receive_json(), timeout=0.5)
+                except asyncio.TimeoutError:
+                    service.do("gimbal_stop")  # dead-man: sin órdenes, frena
+                    continue
+                service.do(
+                    "gimbal_speed",
+                    yaw=msg.get("yaw", 0),
+                    roll=msg.get("roll", 0),
+                    pitch=msg.get("pitch", 0),
+                )
+        except (WebSocketDisconnect, Exception):
+            service.do("gimbal_stop")  # al cerrar el socket, frena
+
+    @app.websocket("/ws/state")
+    async def ws_state(ws: WebSocket):
+        await ws.accept()
+        try:
+            while True:
+                await ws.send_json(service.status())
+                await asyncio.sleep(0.5)
+        except (WebSocketDisconnect, Exception):
+            return
 
     @app.get("/")
     def index():
