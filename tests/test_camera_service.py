@@ -1,0 +1,42 @@
+"""Task 2: CameraService — enrutado, estado optimista, serialización, desconexión."""
+
+import sys, os, threading
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from osmo_studio.camera_service import CameraService
+
+
+def test_do_routes_to_camera(fake_camera, fake_factory):
+    svc = CameraService(factory=fake_factory)
+    svc.do("set_iso", 400)
+    assert fake_camera.calls[-1] == ("set_iso", (400,))
+
+
+def test_status_reports_optimistic_state(fake_camera, fake_factory):
+    svc = CameraService(factory=fake_factory)
+    svc.do("set_iso", 400)
+    st = svc.status()
+    assert st["iso"] == 400
+    assert st["source"] == "pc"
+    assert st["connected"] is True
+
+
+def test_concurrent_commands_serialized(fake_camera, fake_factory):
+    svc = CameraService(factory=fake_factory)
+
+    def worker():
+        for _ in range(10):
+            svc.do("set_iso", 400)
+
+    threads = [threading.Thread(target=worker) for _ in range(4)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    # FakeCamera._rec aborta si detecta reentrancia; llegar aquí = serializado OK
+    assert len(fake_camera.calls) == 40
+
+
+def test_command_after_disconnect_reports_not_reachable():
+    svc = CameraService(factory=lambda: (None, "no_camera"))
+    r = svc.do("set_iso", 400)
+    assert r["ok"] is False
+    assert r["reason"] == "no_camera"
