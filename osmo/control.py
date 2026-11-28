@@ -122,6 +122,13 @@ def _backend():
         return None
 
 
+def find_dev():
+    """Devuelve el pyusb device de la cámara, o None si no está. (Separado para test.)"""
+    import usb.core
+
+    return usb.core.find(idVendor=VID, idProduct=PID, backend=_backend())
+
+
 class Pocket4:
     """Conexión de control. Úsala como context manager:
     with Pocket4() as cam:
@@ -130,10 +137,9 @@ class Pocket4:
     """
 
     def __init__(self):
-        import usb.core
-
         self._usb = __import__("usb.util", fromlist=["util"])
-        self.dev = usb.core.find(idVendor=VID, idProduct=PID, backend=_backend())
+        self.last_set = {}  # estado optimista: lo último que fijamos desde la PC
+        self.dev = find_dev()
         if self.dev is None:
             raise RuntimeError(
                 "Osmo Pocket 4 no encontrada por USB (prendida y por USB-C?)."
@@ -204,6 +210,31 @@ class Pocket4:
                 return p["payload"]
         return None  # sin respuesta (a veces = aplicado, p.ej. cambios de modo)
 
+    def read_push(self, seconds):
+        """Lee frames de telemetría push (NOTIFY, flags 0x00) durante 'seconds'.
+        Devuelve lista de frames parseados (dict). No manda nada."""
+        return [p for p in self._drain(seconds) if (p["flags"] & 0x80) == 0]
+
+    @staticmethod
+    def try_open():
+        """Abre la cámara sin lanzar. Devuelve (Pocket4|None, reason) donde reason
+        es "" si ok, o uno de {"no_camera","no_winusb","busy","error"}."""
+        try:
+            dev = find_dev()
+        except Exception:
+            return None, "error"
+        if dev is None:
+            return None, "no_camera"
+        try:
+            return Pocket4(), ""
+        except Exception as e:
+            m = str(e).lower()
+            if "support" in m or "access" in m or "winusb" in m:
+                return None, "no_winusb"
+            if "busy" in m or "resource" in m or "claim" in m:
+                return None, "busy"
+            return None, "no_camera"
+
     @staticmethod
     def _ok(resp):
         return resp == b"\x00" or resp is None
@@ -214,6 +245,7 @@ class Pocket4:
         OJO: el código de resolución válido depende de la orientación física."""
         rc = RES.get(res, res) if isinstance(res, str) else res
         fc = FPS.get(fps, fps)
+        self.last_set["resolution"], self.last_set["fps"] = res, fps
         resp = self.send(0x02, 0x18, bytes([rc, fc, 0, 0, 0]))
         return self._ok(resp), resp
 
@@ -226,6 +258,7 @@ class Pocket4:
     def set_mode_profile(self, mode):
         """mode: 'video'/'photo'/'slowmo'/'timelapse' o código. CONFIRMADO (0x02/0xe1)."""
         m = MODE_PROFILE.get(mode, mode) if isinstance(mode, str) else mode
+        self.last_set["mode"] = mode
         return self.send(0x02, 0xE1, bytes([m]), wait=0.3)
 
     # ---- foto ----
@@ -249,17 +282,20 @@ class Pocket4:
     def set_exposure_mode(self, mode):
         # SDK: payload = [GetProtocolExposureModeFromSDKMode(mode), 0x00] (2 bytes)
         m = EXPOSURE_MODE.get(mode, mode) if isinstance(mode, str) else mode
+        self.last_set["exposure_mode"] = mode
         return self.send(0x02, 0x1E, bytes([m, 0x00]))
 
     def set_iso(self, iso):
         """iso: valor (50/100/.../6400) o código byte. Requiere Manual (modo 4). CONFIRMADO."""
         code = ISO.get(iso, iso)
+        self.last_set["iso"] = iso
         return self.send(0x02, 0x2A, bytes([code & 0xFF]))
 
     def set_shutter(self, shutter):
         """shutter: '1/50' o código u16 (bit 0x8000=1/n). Requiere Manual (modo 4). CONFIRMADO.
         Payload de 7 bytes: [0x01, lo, hi, b16, 0, 0, 0]."""
         code = SHUTTER.get(shutter, shutter) if isinstance(shutter, str) else shutter
+        self.last_set["shutter"] = shutter
         return self.send(
             0x02,
             0x28,
@@ -271,11 +307,13 @@ class Pocket4:
     def set_ev(self, ev):
         """ev: valor EV (p.ej. +2.0, float) o código byte. Solo aplica FUERA de Manual."""
         code = ev_code(ev) if isinstance(ev, float) else ev
+        self.last_set["ev"] = ev
         return self.send(0x02, 0x2E, bytes([code & 0xFF]))
 
     def set_white_balance(self, wb):
         """wb: 'auto' o temperatura en Kelvin (2000..10000). CONFIRMADO.
         Payload 2 bytes: auto=[0,0]; custom=[6, K/100] (p.ej. 4000K -> [6,0x28])."""
+        self.last_set["wb"] = wb
         if wb == "auto" or wb == 0:
             return self.send(0x02, 0x2C, bytes([0x00, 0x00]))
         return self.send(0x02, 0x2C, bytes([0x06, (int(wb) // 100) & 0xFF]))
