@@ -253,9 +253,12 @@ class Pocket4:
         code = ev_code(ev) if isinstance(ev, float) else ev
         return self.send(0x02, 0x2E, bytes([code & 0xFF]))
 
-    def set_white_balance(self, wb_code):
-        # NOTA: WB real lleva modo + temperatura de color (multi-byte); esto es best-effort 1 byte.
-        return self.send(0x02, 0x2C, bytes([wb_code & 0xFF]))
+    def set_white_balance(self, wb):
+        """wb: 'auto' o temperatura en Kelvin (2000..10000). CONFIRMADO.
+        Payload 2 bytes: auto=[0,0]; custom=[6, K/100] (p.ej. 4000K -> [6,0x28])."""
+        if wb == "auto" or wb == 0:
+            return self.send(0x02, 0x2C, bytes([0x00, 0x00]))
+        return self.send(0x02, 0x2C, bytes([0x06, (int(wb) // 100) & 0xFF]))
 
     def set_metering(self, code):
         # EV (0x2e) y metering (0x22) = 1 byte identidad (enum) segun el SDK.
@@ -312,11 +315,13 @@ def _cli():
     em = sub.add_parser("expmode")
     em.add_argument("mode")
     iso = sub.add_parser("iso")
-    iso.add_argument("code", type=lambda x: int(x, 0))
+    iso.add_argument("value", type=lambda x: int(x, 0))  # 50/100/.../6400 o código
     sh = sub.add_parser("shutter")
-    sh.add_argument("value")
+    sh.add_argument("value")  # '1/120' o código
     ev = sub.add_parser("ev")
-    ev.add_argument("code", type=lambda x: int(x, 0))
+    ev.add_argument("value")  # '+2.0' o código hex
+    wb = sub.add_parser("wb")
+    wb.add_argument("value")  # 'auto' o Kelvin (p.ej. 5600)
     a = ap.parse_args()
     with Pocket4() as cam:
         if a.cmd == "video":
@@ -331,11 +336,14 @@ def _cli():
         elif a.cmd == "expmode":
             print(cam.set_exposure_mode(a.mode))
         elif a.cmd == "iso":
-            print(cam.set_iso(a.code))
+            print(cam.set_iso(a.value))
         elif a.cmd == "shutter":
             print(cam.set_shutter(a.value))
         elif a.cmd == "ev":
-            print(cam.set_ev(a.code))
+            v = float(a.value) if any(c in a.value for c in ".+-") else int(a.value, 0)
+            print(cam.set_ev(v))
+        elif a.cmd == "wb":
+            print(cam.set_white_balance("auto" if a.value == "auto" else int(a.value)))
 
 
 if __name__ == "__main__":
