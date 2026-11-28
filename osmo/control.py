@@ -236,11 +236,13 @@ class Pocket4:
     def photo(self, return_to_video=True):
         """Cambia a modo foto, dispara, y (opcional) regresa a video."""
         self.set_mode_profile("photo")
-        time.sleep(1.2)
+        time.sleep(1.5)
         r = self.take_photo()
         if return_to_video:
-            time.sleep(1.0)
+            time.sleep(2.5)  # esperar a que la cámara termine de guardar la foto
             self.set_mode_profile("video")
+            time.sleep(0.5)
+            self.set_mode_profile("video")  # reintento por si estaba ocupada guardando
         return r
 
     # ---- exposición ----
