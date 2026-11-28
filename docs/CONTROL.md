@@ -21,14 +21,14 @@ manda por `BaseAbstraction::SendSetPack`. Es decir: `payload = [valor_protocolo(
 | **Foto** | `0x02/0x01` | `[tipo]` (1 B). Requiere estar en modo Foto primero | ✅ **confirmado** (con modo Foto) |
 | **Perfil de modo (video/foto/slowmo/timelapse)** | `0x02/0xe1` | `[perfil]` 1 B: **`0x01`=Video, `0x00`=SlowMotion, `0x02`=Timelapse, `0x17`=Super Foto** | ✅ **confirmado en pantalla** |
 | ~~Modo de trabajo~~ | ~~`0x02/0x10`~~ | rechazado `e0` — NO es la vía en Pocket 4 (usar `0xe1`) | ❌ descartado |
-| Tint (WB) | ¿? | `WhiteBalanceTintSet` NO arma DUML simple; WB (`0x2c`) es estricto 2B (3B=`e3`) | ⏳ ruta de wire sin ubicar |
 | **Gimbal: velocidad** | `0x04/0x0c` | `[yaw:i16][roll:i16][pitch:i16][0x81][flag]` (deg/s×10), rcv `0x04` | ✅ **confirmado en hardware** (ejes: yaw/roll/pitch) |
 | **Modo de exposición** | `0x02/0x1e` | `[modo, 0x00]` (2 B). **modo 4 = MANUAL** (habilita ISO/obturador); 1 y 3 válidos | ✅ **confirmado** |
 | **ISO** | `0x02/0x2a` | `[code]` (1 B). **0x02=50**, duplica por paso (`0x07`=1600). Requiere Manual | ✅ **confirmado** (ISO 50/400 en pantalla) |
 | **Obturador** | `0x02/0x28` | `[0x01, lo, hi, b16, 0,0,0]` (7 B; code u16 bit0x8000=1/n). Requiere Manual | ✅ **confirmado** (1/120, 1/500) |
 | **Balance de blancos** | `0x02/0x2c` | `[0,0]`=auto; `[6, K/100]`=custom (p.ej. 4000K→`[6,0x28]`) | ✅ **confirmado** (4000K/5600K) |
 | Compensación EV | `0x02/0x2e` | `[ev]` (1 B). válidos `0x07..0x19`, `0x10`=0.0 EV, 1/3 por paso. Solo FUERA de Manual | ✅ confirmado (rango); en Manual el EV es el medidor |
-| Medición | `0x02/0x22` | `[metering]` (1 B identidad) | 🔎 RE hecho, falta probar |
+| Medición | `0x02/0x22` | `[metering]` (1 B); acepta 0..8 (`00`) | ✅ aceptado (mapeo de modos tentativo) |
+| Tint (WB) | — | **No hay comando DUML de tint.** `WhiteBalanceTintSet` no emite trama; el wire de WB (`0x2c`) es solo `[modo, temp]`. El tint se maneja fuera de DUML (app-side). | ❌ no settable por este canal |
 | Gimbal: ángulo absoluto | `0x04/0x0a` | Attitude (grados) + clamping por rango | ⏳ RE parcial (velocidad ya cubre el uso) |
 
 Códigos ya conocidos: fps `0x01`=24 `0x03`=30 `0x06`=60; res horizontal `0x10`=4K `0x0a`=1080;
