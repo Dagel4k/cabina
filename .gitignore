@@ -21,3 +21,6 @@ status_log.txt
 # research no relacionada (copiada al mover la sesión)
 research_notes/
 reports/
+
+# scripts de ingeniería inversa (scratch con rutas locales / datos personales): no públicos
+exploration/

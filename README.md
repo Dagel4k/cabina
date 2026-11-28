@@ -103,7 +103,6 @@ would require modifying signed firmware — out of scope. Details in [docs/STATU
 - `osmo_studio/` — the local web console (FastAPI + vanilla HTML/CSS/JS): `camera_service.py`
   (owns USB + BLE), `server.py` (REST + WebSockets), `presets.py`, `shots.py`, `static/`.
 - `tools/` — BLE telemetry tools (scan, listen, capture, log parser).
-- `exploration/` — the step-by-step reverse-engineering scripts (BLE auth, USB probing, code sweeps).
 - `docs/` — `PROTOCOL.md`, `CONTROL.md`, `STATUS.md`, `DUML_COMMANDS.md` (320-command table).
 
 ## Tests
