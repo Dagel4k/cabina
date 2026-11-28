@@ -11,10 +11,17 @@
   cambio en pantalla). Respuesta `0x00` = combo (res,fps) soportado y aplicado; `0xee` = combo no
   soportado/ inválido en el contexto actual. Herramienta: `exploration/usb_duml.py setvideo <res> <fps>`.
   Requiere WinUSB (Zadig) en la iface 4 (y 5–7). fps = identidad (`0x03`=30, `0x01`=24).
-  **Pendiente de afinar:** el mapa exacto de `res_code`→modo (p.ej. `0x6c` resultó = **3K vertical**,
-  no 4K; los códigos del SET difieren de los del status byte13) y que la validez del combo depende
-  del **contexto** (orientación/ratio actual). Detector de modo: el push **`0x02/0xdc` cambia** con
-  el modo (usarlo para mapear).
+  **Mapa de códigos (confirmado en pantalla):** fps `0x01`/`0x03`/`0x06` = 24/30/60; res horizontal
+  `0x10`=**4K**, `0x0a`=1080(por confirmar); res vertical `0x6c`=**3K vertical**, `0x42`=otro vertical.
+  Los `res_code` del SET NO son los del status byte13; dependen de la orientación física.
+
+- **🔒 VEREDICTO DESCAPADO (2026-11-28):** el tope lo impone el **FIRMWARE**, no solo el menú. La cámara
+  valida la tupla (res,fps,estado) y responde `0xee` a lo no soportado, aun mandando el comando directo
+  por DUML saltándose la app. En vertical, 4K (`0x10`) se rechaza y el máximo que valida es 3K (`0x6c`);
+  el byte de estado `s2` solo acepta `0x00`. ⇒ **no hay "candado de software" que quitar** como en el
+  hack de Sony (que removió un chequeo de la app). Forzar 4K-vertical / 3:2 open-gate requeriría tocar
+  firmware firmado (fuera de alcance / riesgo de brick). Lo que SÍ queda desbloqueado: **control total
+  de los modos soportados desde la PC** (y, siguiente, el resto de ajustes) = el entregable publicable.
 - **BLE sin emparejar en el SO** (servicio `fff0`; `fff5` write, `fff4` notify).
 - **Auth/pairing replicado** como Mimo → `PairingStatus 0x0001` (autorizado).
 - **Lectura de estado en vivo**: `0x02/0x81` (shot params), `0x02/0x87` (metering),

@@ -198,6 +198,41 @@ interface** (class ff / subclass 43 — the transport the desktop SDK/Assistant 
 Wi-Fi `7001` session** once its register/subscribe handshake is understood. Success indicator = `fps`
 (`byte 14`) or a real on-screen change — not `byte 13` (preview) or `byte 24` (noise).
 
+## 10. PC control CONFIRMED over USB — recipe, code map, and the cap verdict
+
+Working end-to-end on real hardware (2026-11-28). Tool: `exploration/usb_duml.py`.
+
+**Transport / recipe:**
+- USB-C, **interface 4** (the 5 vendor BULK interfaces 3–7 need WinUSB via Zadig; iface 4 is the live
+  DUML channel; iface 3 is inert).
+- **Host address over USB = `0x2a`** (the camera pushes to `0x2a`; sending from `0x02` gets no reply).
+- Command **`0x02/0x18`**, payload **5 bytes `[res_code, fps_code, s2, s3, s4]`** (here `s2=s3=s4=0`).
+- Response: **`0x00`** = combo supported → **applied** (verified on-screen); **`0xee`** = combo not
+  supported in the current context; a 2-byte payload gets `0xee` (wrong length).
+
+**Code map (confirmed on-screen):**
+
+| field | code | meaning |
+|-------|------|---------|
+| fps | `0x01` / `0x03` / `0x06` | 24 / 30 / 60 fps (identity with the SDK enum) |
+| res (horizontal) | `0x10` | **4K** (3840×2160) — confirmed |
+| res (horizontal) | `0x0a` | 1080p (to confirm; the only other accepted horizontal code) |
+| res (vertical) | `0x6c` | **3K vertical** (1728×3072) — confirmed |
+| res (vertical) | `0x42` | other vertical mode (to confirm) |
+
+The set `res_code`s are **not** the `0x02/0x81` byte-13 preview codes — they are the
+`DJI_CAMERA_VIDEO_RESOLUTION` protocol enum, and they differ per orientation.
+
+**Resolution cap verdict (answers the project's primary question):** the camera **firmware itself
+enforces the limits**, not just the app menu. The accepted (res,fps,state) set is validated by the
+camera: unsupported combos return `0xee`, even sent directly over DUML bypassing the DJI app.
+Concretely, in **vertical** orientation the 4K code (`0x10`) is rejected and the max that validates is
+3K (`0x6c`); varying the state byte `s2` away from its expected value (0) is rejected for every value.
+So **there is no "software gate" to flip** the way the Sony hack removed an app-side check: forcing
+4K-vertical or a 3:2 "open-gate" mode would require modifying signed camera firmware (out of scope /
+bricking risk). What *is* fully unlocked is **PC control of every supported mode** (and, next, other
+settings), which is the shippable result.
+
 ## Open questions
 
 - **Read the supported-modes vector from the camera** (via the range topic push or a crafted
