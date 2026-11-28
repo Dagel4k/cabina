@@ -18,8 +18,8 @@
   - El push llega aun con PairingStatus `0002` (sin autorizar); con `0001` llegan más frames.
   - Nota USB: usar **un handle USB persistente** (no abrir/cerrar por comando); dos `try_open` seguidos
     muy rápido dieron un fallo transitorio (la Fase C falló al reclamar), pero el push BLE siguió igual.
-  - **MAC**: no está fija en el repo (placeholder `AA:BB:..`); se descubre por nombre. La de Daniel hoy:
-    `OsmoPocket4-XXXX` / `XX:XX:XX:XX:XX:XX`.
+  - **MAC**: no se fija en el repo; se descubre por nombre (`OsmoPocket4-XXXX`). La MAC concreta de
+    cada cámara es local y no se publica.
   - Entorno: venv del proyecto en `.venv` (bleak 3.1, pyusb 1.3, fastapi/uvicorn). Correr con `.venv\Scripts\python`.
 
 - **🎚️ CÓDIGOS DE VIDEO VERIFICADOS por readback BLE (byte13/byte14), 2026-11-28:**
