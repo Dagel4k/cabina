@@ -46,12 +46,33 @@ Descompilando `CameraVideoModule::SetVideoResolutionFrameRate` y `VideoResolutio
 
 El comando y el payload ya se saben. Lo único que falta es **el transporte que de verdad aplica el
 `0x18`**: el SDK lo manda por `BaseAbstraction::SendSetPack` = el enlace principal (USB BULK o la
-sesión Wi-Fi), NO el endpoint BLE `fff5`/DM36X (que solo ack-ea `00`). Pendiente, por prioridad:
+sesión Wi-Fi), NO el endpoint BLE `fff5`/DM36X (que solo ack-ea `00`).
 
-1. **USB-C BULK DUML** (interfaces clase ff / subclase 43 — el transporte que usa el SDK/Assistant de
-   escritorio). **Avenida nueva, no probada aún.** Mandar `0x18 [res,fps,s2,s3,s4]` por ahí. ← recomendado.
-2. **Sesión Wi-Fi `7001`**: entender su register/subscribe (por qué ignora comandos) y mandar `0x18` ahí.
-3. **FTP (`:21`)**: crackear credenciales para leer/editar config.
+### Recon USB hecho (2026-11-28) — `exploration/usb_duml.py`
+
+Con la cámara por USB-C, `usb_duml.py enum` mapeó `2CA3:0020`, config 1, 9 interfaces:
+
+- **5 interfaces DUML BULK** vendor: iface **3,4,5,6,7** (clase `0xff` / sub `0x43` / proto `0x01`),
+  cada una con BULK OUT + BULK IN.
+- Otras: iface0 (HID intr), iface1 (CDC 0x0a), iface2 e iface8 (mass-storage 0x08 / MTP).
+- **Solo la iface 3 tiene WinUSB** (reclamable con libusb); 4–7 dan "Operation not supported"
+  (sin driver WinUSB). La iface 3 **no empuja nada** (3s mudo) y **el BULK OUT hace timeout**
+  (`10060`) → no es el canal activo, o requiere una activación/handshake previa que no tenemos.
+- **RNDIS**: la cámara monta "Remote NDIS based Internet Sharing Device" (ifIndex 27) pero NO da lease
+  DHCP y **no responde IPv4/IPv6 en link-local** → el control por USB no va por IP/RNDIS.
+- **Corrección:** el mDNS `_oculusal_sp` NO es de la cámara — es **Oculus/Meta Air Link**
+  (`OVRServer_x64.exe`) en la PC. Notas viejas lo atribuían a la cámara: falso positivo.
+- Almacenamiento: E: es una USB de música del usuario, NO la cámara; el MTP "Pocket4" no está
+  montado como unidad navegable → editar config por storage no está disponible ahora.
+
+Pendiente, por prioridad:
+
+1. **WinUSB (Zadig) en las ifaces 4–7** (requiere la GUI admin del usuario, ~2 min) → reclamarlas y
+   probar `0x18 [res,fps,s2,s3,s4]` en el canal DUML correcto. ← desbloqueo principal.
+2. **RE del init del transporte USB en el SDK** (`BaseAbstraction`): qué envía ANTES de los comandos,
+   por qué iface 3 NAK-ea el OUT. No necesita la cámara.
+3. **Sesión Wi-Fi `7001`**: entender su register/subscribe y mandar `0x18` ahí (ya con el payload correcto).
+4. **FTP (`:21`)**: crackear credenciales para leer/editar config.
 
 Nota: el `0xde` (`DjiMsgCameraExtendCmdSetCtrl`) resultó NO ser el setter de resolución; el setter
 es `0x18`. (Dato corregido respecto a notas previas.)
