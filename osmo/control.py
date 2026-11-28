@@ -103,6 +103,10 @@ ISO = {
 }
 
 
+# Perfil de modo de cámara (0x02/0xe1, 1 byte). CONFIRMADO en pantalla.
+MODE_PROFILE = {"video": 0x01, "slowmo": 0x00, "timelapse": 0x02, "photo": 0x17}
+
+
 # EV comp (0x02/0x2e, 1 byte). Válidos 0x07..0x19 (±3 EV en 1/3). 0x10 = 0.0 EV.
 # Solo aplica fuera de Manual; en Manual el display de EV es el medidor.
 def ev_code(ev):  # ev en EV (p.ej. -1.0, +2.0)
@@ -218,12 +222,26 @@ class Pocket4:
         """Alterna grabación. OJO: es toggle; verifica el estado (pantalla)."""
         return self.send(0x02, 0x02, b"\x01")
 
+    # ---- modo de cámara (video/foto/slowmo/timelapse) ----
+    def set_mode_profile(self, mode):
+        """mode: 'video'/'photo'/'slowmo'/'timelapse' o código. CONFIRMADO (0x02/0xe1)."""
+        m = MODE_PROFILE.get(mode, mode) if isinstance(mode, str) else mode
+        return self.send(0x02, 0xE1, bytes([m]), wait=0.3)
+
     # ---- foto ----
     def take_photo(self):
+        """Toma una foto. Requiere estar en modo foto (set_mode_profile('photo')). CONFIRMADO."""
         return self.send(0x02, 0x01, b"\x01")
 
-    def set_working_mode(self, mode):
-        return self.send(0x02, 0x10, bytes([mode]))
+    def photo(self, return_to_video=True):
+        """Cambia a modo foto, dispara, y (opcional) regresa a video."""
+        self.set_mode_profile("photo")
+        time.sleep(1.2)
+        r = self.take_photo()
+        if return_to_video:
+            time.sleep(1.0)
+            self.set_mode_profile("video")
+        return r
 
     # ---- exposición ----
     def set_exposure_mode(self, mode):
@@ -308,6 +326,8 @@ def _cli():
     v.add_argument("fps", type=int)
     sub.add_parser("record")
     sub.add_parser("photo")
+    md = sub.add_parser("mode")
+    md.add_argument("profile", choices=list(MODE_PROFILE))
     g = sub.add_parser("gimbal")
     g.add_argument("axis", choices=list(GIMBAL_AXIS))
     g.add_argument("deg_s", type=float)
@@ -329,7 +349,9 @@ def _cli():
         elif a.cmd == "record":
             print("toggle grabación (verifica pantalla):", cam.record_toggle())
         elif a.cmd == "photo":
-            print(cam.take_photo())
+            print(cam.photo())  # cambia a foto, dispara, vuelve a video
+        elif a.cmd == "mode":
+            print(cam.set_mode_profile(a.profile))
         elif a.cmd == "gimbal":
             cam.gimbal_move(a.axis, a.deg_s, a.secs)
             print("ok")

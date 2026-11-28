@@ -18,8 +18,9 @@ manda por `BaseAbstraction::SendSetPack`. Es decir: `payload = [valor_protocolo(
 |---------|-----------|---------|--------|
 | **Resolución + fps** | `0x02/0x18` | `[res, fps, s2, s3, s4]` (5 B) | ✅ **confirmado en hardware** |
 | **Grabar (toggle)** | `0x02/0x02` | `[0x01]` **alterna** grabar/parar (NO es 01=start/00=stop; `[00]` se porta raro) | ✅ confirmado; ⚠️ leer estado antes de togglear |
-| Foto | `0x02/0x01` | `[tipo]` (1 B, PhotoTypeSDKTypeToProtocolType) | ⏳ formato OK pero da `d9` = **requiere modo Foto** |
-| Modo de trabajo (foto/video) | `0x02/0x10` | `[modo]` (1 B) — **rechazado `e0` para 0..0x1f** | ❌ en Pocket 4 NO es por aquí; usa el modo moderno (FlatCameraMode/QuickCameraMode) — RE pendiente |
+| **Foto** | `0x02/0x01` | `[tipo]` (1 B). Requiere estar en modo Foto primero | ✅ **confirmado** (con modo Foto) |
+| **Perfil de modo (video/foto/slowmo/timelapse)** | `0x02/0xe1` | `[perfil]` 1 B: **`0x01`=Video, `0x00`=SlowMotion, `0x02`=Timelapse, `0x17`=Super Foto** | ✅ **confirmado en pantalla** |
+| ~~Modo de trabajo~~ | ~~`0x02/0x10`~~ | rechazado `e0` — NO es la vía en Pocket 4 (usar `0xe1`) | ❌ descartado |
 | Tint (WB) | ¿? | `WhiteBalanceTintSet` NO arma DUML simple; WB (`0x2c`) es estricto 2B (3B=`e3`) | ⏳ ruta de wire sin ubicar |
 | **Gimbal: velocidad** | `0x04/0x0c` | `[yaw:i16][roll:i16][pitch:i16][0x81][flag]` (deg/s×10), rcv `0x04` | ✅ **confirmado en hardware** (ejes: yaw/roll/pitch) |
 | **Modo de exposición** | `0x02/0x1e` | `[modo, 0x00]` (2 B). **modo 4 = MANUAL** (habilita ISO/obturador); 1 y 3 válidos | ✅ **confirmado** |
