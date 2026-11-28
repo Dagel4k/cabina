@@ -84,8 +84,29 @@ SHUTTER = {
     "1/8": 0x8008,
 }
 
-# Modo de exposición (0x02/0x1e) — enum tentativo (afinar por pantalla)
-EXPOSURE_MODE = {"auto": 0x00, "manual": 0x03, "shutter_pri": 0x01, "iso_pri": 0x02}
+# Modo de exposición (0x02/0x1e, payload [modo,0]). Válidos: 1, 3, 4.
+# CONFIRMADO: modo 4 = MANUAL (habilita fijar ISO y obturador). 1 y 3 válidos (sin etiquetar aún).
+EXPOSURE_MODE = {"manual": 0x04, "auto": 0x01, "mode3": 0x03}
+
+# ISO (0x02/0x2a, 1 byte). CONFIRMADO: 0x02=50; la escala duplica por paso.
+ISO = {
+    50: 0x02,
+    100: 0x03,
+    200: 0x04,
+    400: 0x05,
+    800: 0x06,
+    1600: 0x07,
+    3200: 0x08,
+    6400: 0x09,
+    12800: 0x0A,
+    "auto": 0x00,
+}
+
+
+# EV comp (0x02/0x2e, 1 byte). Válidos 0x07..0x19 (±3 EV en 1/3). 0x10 = 0.0 EV.
+# Solo aplica fuera de Manual; en Manual el display de EV es el medidor.
+def ev_code(ev):  # ev en EV (p.ej. -1.0, +2.0)
+    return max(0x07, min(0x19, 0x10 + round(ev * 3)))
 
 
 def _backend():
@@ -210,20 +231,27 @@ class Pocket4:
         m = EXPOSURE_MODE.get(mode, mode) if isinstance(mode, str) else mode
         return self.send(0x02, 0x1E, bytes([m, 0x00]))
 
-    def set_iso(self, iso_code):
-        """iso_code: byte de parámetro ISO (del SDK). Requiere exposición Manual/ISO-pri."""
-        return self.send(0x02, 0x2A, bytes([iso_code & 0xFF]))
+    def set_iso(self, iso):
+        """iso: valor (50/100/.../6400) o código byte. Requiere Manual (modo 4). CONFIRMADO."""
+        code = ISO.get(iso, iso)
+        return self.send(0x02, 0x2A, bytes([code & 0xFF]))
 
     def set_shutter(self, shutter):
-        """shutter: clave de SHUTTER ('1/50') o código u16. Requiere Manual/Shutter-pri."""
+        """shutter: '1/50' o código u16 (bit 0x8000=1/n). Requiere Manual (modo 4). CONFIRMADO.
+        Payload de 7 bytes: [0x01, lo, hi, b16, 0, 0, 0]."""
         code = SHUTTER.get(shutter, shutter) if isinstance(shutter, str) else shutter
         return self.send(
-            0x02, 0x28, bytes([0x01, code & 0xFF, (code >> 8) & 0xFF, 0x00])
+            0x02,
+            0x28,
+            bytes(
+                [0x01, code & 0xFF, (code >> 8) & 0xFF, (code >> 16) & 0xFF, 0, 0, 0]
+            ),
         )
 
-    def set_ev(self, ev_code):
-        """ev_code: paso de compensación (byte con signo tentativo)."""
-        return self.send(0x02, 0x2E, bytes([ev_code & 0xFF]))
+    def set_ev(self, ev):
+        """ev: valor EV (p.ej. +2.0, float) o código byte. Solo aplica FUERA de Manual."""
+        code = ev_code(ev) if isinstance(ev, float) else ev
+        return self.send(0x02, 0x2E, bytes([code & 0xFF]))
 
     def set_white_balance(self, wb_code):
         # NOTA: WB real lleva modo + temperatura de color (multi-byte); esto es best-effort 1 byte.
