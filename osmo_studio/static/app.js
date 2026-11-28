@@ -128,7 +128,21 @@ function wire() {
   $("#photo").onclick = async () => { flag(await post("/api/photo"), "Foto tomada", "Foto rechazada (¿modo foto?)"); refresh(); };
   $("#retry").onclick = async () => { render(await post("/api/connect")); };
 
-  wireGimbal(); wirePresets(); openStateWs();
+  wireGimbal(); wirePresets(); wireHotkeys(); openStateWs();
+}
+
+// ---------- atajos de teclado ----------
+function wireHotkeys() {
+  const blocked = () => /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName);
+  const modes = { "1": "video", "2": "photo", "3": "slowmo", "4": "timelapse" };
+  window.addEventListener("keydown", async (e) => {
+    if (blocked() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "r") { e.preventDefault(); render(await post("/api/record", { action: "start" })); toast("REC", "err"); }
+    else if (k === " " || k === "s") { e.preventDefault(); render(await post("/api/record", { action: "stop" })); toast("STOP"); }
+    else if (k === "p") { e.preventDefault(); flag(await post("/api/photo"), "Foto tomada", "Foto rechazada (¿modo foto?)"); refresh(); }
+    else if (modes[k]) { e.preventDefault(); flag(await post("/api/mode", { profile: modes[k] }), "Modo: " + modes[k], "Modo rechazado"); refresh(); }
+  });
 }
 
 // ---------- gimbal ----------
