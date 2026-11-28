@@ -73,13 +73,20 @@
         <h3>Video</h3>
         <div class="field"><label>Resolución</label>
           <select id="res">
-            <option value="4k">4K · horizontal</option>
-            <option value="1080_vert">1080 · vertical</option>
+            <optgroup label="Horizontal">
+              <option value="4k">4K · horizontal</option>
+              <option value="1080">1080 · horizontal</option>
+            </optgroup>
+            <optgroup label="Vertical">
+              <option value="3k_vert">3K · vertical</option>
+              <option value="1080_vert">1080 · vertical</option>
+            </optgroup>
           </select></div>
         <div class="field"><label>Cuadros/s</label>
           <select id="fps"></select></div>
         <button id="apply-video" class="wide">Aplicar</button>
-        <p class="hint">El modo vertical/horizontal depende de cómo sostienes la cámara.</p>
+        <p class="hint">Cada resolución lleva su orientación. Si la cámara está física en vertical,
+          las horizontales se rechazan (y al revés): gírala para la otra orientación.</p>
       </section>
 
       <section class="card">

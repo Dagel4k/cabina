@@ -25,14 +25,14 @@ GIMBAL = 0x04  # receptor gimbal
 
 # ---- tablas de códigos (confirmadas en pantalla salvo nota) ----
 # Resolución: depende de la ORIENTACIÓN FÍSICA (horizontal vs vertical).
-# CONFIRMADO por readback BLE (byte13) conduciendo set_video + lectura en pantalla (2026-11-28):
-#   0x6c = 4K horizontal   | 0x42 = 1080 vertical
-# La ORIENTACIÓN va en el código (no es física). El resto de modos (1080-h, 2.7K,
-# 4K-v, etc.) dependen de lo que la cámara ofrezca en su menú según orientación;
-# se mapearán ciclando el menú de la cámara con Daniel (no se adivinan).
+# CONFIRMADO en pantalla por Daniel ciclando el menú de la cámara (2026-11-28).
+# La orientación va EN el código; cada resolución soporta 24/25/30/48/50/60 fps.
+# Enviar un código de la orientación contraria a la física de la cámara → rechazo (ee).
 RES = {
-    "4k": 0x6C,  # 4K horizontal — CONFIRMADO (byte13=0x6c con la cámara en 4K)
-    "1080_vert": 0x42,  # 1080 vertical — CONFIRMADO en pantalla
+    "4k": 0x10,  # 4K horizontal (3840x2160) — CONFIRMADO
+    "1080": 0x0A,  # 1080 horizontal (1920x1080) — CONFIRMADO
+    "3k_vert": 0x6C,  # 3K vertical (1728x3072) — CONFIRMADO
+    "1080_vert": 0x42,  # 1080 vertical (1080x1920) — CONFIRMADO
 }
 # enum fps del SDK = byte14 del status (readback BLE confirmó 0x01..0x06 todos aceptados).
 # 24/30/60 confirmados en pantalla; 25/48/50 por orden del enum (los únicos que faltan).

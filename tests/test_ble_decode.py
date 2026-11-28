@@ -33,7 +33,7 @@ def test_baseline_auto():
     assert d["ev"] == 0.0
     assert d["white_balance"] == 5600
     assert d["fps"] == 60
-    assert "4K" in d["resolution"]
+    assert "3K vertical" in d["resolution"]  # byte13=0x6c = 3K vertical (confirmado)
 
 
 def test_iso_manual():

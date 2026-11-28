@@ -9,7 +9,7 @@ const ISO = [50, 100, 200, 400, 800, 1600, 3200, 6400];
 const FPS = [24, 25, 30, 48, 50, 60];
 const SHUTTER = ["1/24","1/30","1/50","1/60","1/100","1/120","1/250","1/500",
                  "1/1000","1/2000","1/4000","1/8000"];
-const RES_LABEL = { "4k":"4K horizontal", "1080_vert":"1080 vertical" };
+const RES_LABEL = { "4k":"4K horizontal", "1080":"1080 horizontal", "3k_vert":"3K vertical", "1080_vert":"1080 vertical" };
 
 const fill = (el, items) =>
   (el.innerHTML = items.map((v) => `<option value="${v}">${v}</option>`).join(""));

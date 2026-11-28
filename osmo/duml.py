@@ -38,11 +38,13 @@ REQ, RESP, NOTIFY = 0x40, 0xC0, 0x00
 
 # ---- resolution codes: camera "Camera Shot Params" (0x02/0x81), payload byte 13 ----
 # Confirmed empirically on an Osmo Pocket 4.
+# CONFIRMADO en pantalla por Daniel ciclando el menú de la cámara (2026-11-28).
+# La orientación va en el código. Todas soportan 24/25/30/48/50/60 fps.
 RESOLUTION = {
-    0x0A: "1080p vertical (1080x1920)",
-    0x10: "1080p horizontal (1920x1080)",
-    0x42: "3K vertical (1728x3072)",
-    0x6C: "4K horizontal (3840x2160)",
+    0x10: "4K horizontal (3840x2160)",
+    0x0A: "1080 horizontal (1920x1080)",
+    0x6C: "3K vertical (1728x3072)",
+    0x42: "1080 vertical (1080x1920)",
 }
 # fps code: payload byte 14. Confirmed: 0x03=30, 0x06=60. Others pending bugreport decode.
 FPS = {0x03: 30, 0x06: 60}

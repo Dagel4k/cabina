@@ -25,12 +25,15 @@
 - **🎚️ CÓDIGOS DE VIDEO VERIFICADOS por readback BLE (byte13/byte14), 2026-11-28:**
   - **fps (byte14) = enum SDK**: `0x01`=24 `0x02`=25 `0x03`=30 `0x04`=48 `0x05`=50 `0x06`=60; `0x07+` rechazados a 4K.
     (24/30/60 confirmados en pantalla; 25/48/50 por orden del enum + aceptados con readback.)
-  - **resolución (byte13) — la ORIENTACIÓN va en el código, no es física** (Daniel lo confirmó):
-    `0x6c` = **4K horizontal** (CONFIRMADO), `0x42` = **1080 vertical** (CONFIRMADO en pantalla).
-    `control.RES` viejo decía `4k=0x10` → **MAL**, la cámara rechaza `0x10` (ee). Corregido.
-  - **El resto de modos (1080-h, 2.7K, 4K-v…) NO se mapearon**: en modo video/orientación actual la
-    cámara solo aceptó `0x6c` y `0x42`; los demás candidatos → `ee`. Mapearlos requiere que Daniel
-    **ciclee el menú de resolución de la cámara** mientras se captura byte13 (NO adivinar etiquetas).
+  - **resolución (byte13) — MAPEO COMPLETO, CONFIRMADO EN PANTALLA por Daniel ciclando el menú:**
+    `0x10` = **4K horizontal** (3840x2160) · `0x0a` = **1080 horizontal** (1920x1080) ·
+    `0x6c` = **3K vertical** (1728x3072) · `0x42` = **1080 vertical** (1080x1920).
+    Cada una soporta los 6 fps (24/25/30/48/50/60). La orientación va EN el código.
+  - **La orientación FÍSICA gatea**: con la cámara física en vertical, los códigos horizontales se
+    rechazan (`ee`) y viceversa. Por eso un barrido anterior (cámara en vertical) solo aceptaba `0x6c`/`0x42`.
+  - **CORRECCIÓN de un error mío (2026-11-28)**: por un rato el decoder etiquetaba `0x6c` como "4K
+    horizontal" (diccionario `duml.RESOLUTION` con etiquetas cruzadas de los docs) y "corregí" mal
+    `control.RES` a `4k=0x6c`. El mapeo ORIGINAL de los docs era el correcto. Ya arreglado arriba.
   - **GOTCHA rate-limit**: mandar muchos `set_video` inválidos seguidos **bloquea** la cámara (todo `ee`,
     incluso combos válidos). El barrido debe ser gentil (pocos, con pausa, volviendo a un modo bueno).
 
