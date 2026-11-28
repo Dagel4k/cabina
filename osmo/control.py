@@ -206,8 +206,9 @@ class Pocket4:
 
     # ---- exposición ----
     def set_exposure_mode(self, mode):
+        # SDK: payload = [GetProtocolExposureModeFromSDKMode(mode), 0x00] (2 bytes)
         m = EXPOSURE_MODE.get(mode, mode) if isinstance(mode, str) else mode
-        return self.send(0x02, 0x1E, bytes([m]))
+        return self.send(0x02, 0x1E, bytes([m, 0x00]))
 
     def set_iso(self, iso_code):
         """iso_code: byte de parámetro ISO (del SDK). Requiere exposición Manual/ISO-pri."""
@@ -225,7 +226,12 @@ class Pocket4:
         return self.send(0x02, 0x2E, bytes([ev_code & 0xFF]))
 
     def set_white_balance(self, wb_code):
+        # NOTA: WB real lleva modo + temperatura de color (multi-byte); esto es best-effort 1 byte.
         return self.send(0x02, 0x2C, bytes([wb_code & 0xFF]))
+
+    def set_metering(self, code):
+        # EV (0x2e) y metering (0x22) = 1 byte identidad (enum) segun el SDK.
+        return self.send(0x02, 0x22, bytes([code & 0xFF]))
 
     # ---- gimbal (velocidad continua; deg/s) ----
     def gimbal_speed(self, yaw=0.0, roll=0.0, pitch=0.0):
