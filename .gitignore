@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# captures / logs / dumps (can contain personal data — never commit)
+*.log
+*.pcapng
+*.pcap
+bugreport*.zip
+btsnoop*
+*.output
+status_log.txt
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
