@@ -1,0 +1,308 @@
+"""
+Control profesional de la DJI Osmo Pocket 4 desde la PC (USB-C, DUML).
+
+Canal confirmado por RE + hardware (ver docs/PROTOCOL.md s9-s10, docs/CONTROL.md):
+  - USB-C, interface 4 (necesita WinUSB/Zadig en esa interfaz).
+  - host USB = 0x2a  ->  receptor cámara 0x01 / gimbal 0x04.
+  - respuesta DUML: 0x00 = aceptado/aplicado; 0xee/0xe0/... = rechazado.
+
+Pensado para estudio fijo: conectas la cámara por cable y controlas TODO desde la PC,
+de forma repetible y precisa (lo que Mimo no da).
+
+CONFIRMADO en hardware: resolución+fps, grabar (toggle), gimbal (yaw/roll/pitch).
+DERIVADO del SDK (envía y reporta 00/ee; afinar valores con la cámara a la vista):
+  foto, modo de trabajo, ISO, obturador, EV, balance de blancos, modo de exposición.
+"""
+
+import struct
+import time
+
+VID, PID = 0x2CA3, 0x0020
+IFACE = 4
+HOST = 0x2A  # dirección del host (PC) sobre USB
+CAM = 0x01  # receptor cámara
+GIMBAL = 0x04  # receptor gimbal
+
+# ---- tablas de códigos (confirmadas en pantalla salvo nota) ----
+# Resolución: depende de la ORIENTACIÓN FÍSICA (horizontal vs vertical).
+RES = {
+    "4k": 0x10,  # 3840x2160 (horizontal) — CONFIRMADO
+    "1080": 0x0A,  # 1080p (horizontal) — por confirmar etiqueta
+    "3k_vert": 0x6C,  # 1728x3072 (vertical) — CONFIRMADO
+    "vert_alt": 0x42,  # otro modo vertical — por confirmar
+}
+FPS = {24: 0x01, 30: 0x03, 60: 0x06}  # identidad con el enum del SDK — CONFIRMADO
+
+# Gimbal: índices int16 del payload de velocidad (0x04/0x0c) — CONFIRMADO en hardware
+GIMBAL_AXIS = {
+    "yaw": 0,
+    "roll": 1,
+    "pitch": 2,
+}  # yaw=pan, roll=inclinación, pitch=arriba/abajo
+
+# Obturador: switch(enum)->código u16 del SDK. bit 0x8000 = 1/n (low = n).
+# Mapa inverso útil (fracción -> código) para los valores comunes:
+SHUTTER = {
+    "1/8000": 0x9F40,
+    "1/6400": 0x9900,
+    "1/6000": 0x9770,
+    "1/5000": 0x9388,
+    "1/4000": 0x8FA0,
+    "1/3200": 0x8C80,
+    "1/3000": 0x8BB8,
+    "1/2500": 0x89C4,
+    "1/2000": 0x87D0,
+    "1/1600": 0x8640,
+    "1/1500": 0x85DC,
+    "1/1250": 0x84E2,
+    "1/1000": 0x83E8,
+    "1/800": 0x8320,
+    "1/725": 0x82D5,
+    "1/640": 0x8280,
+    "1/500": 0x81F4,
+    "1/400": 0x8190,
+    "1/350": 0x815E,
+    "1/320": 0x8140,
+    "1/250": 0x80FA,
+    "1/240": 0x80F0,
+    "1/200": 0x80C8,
+    "1/180": 0x80B4,
+    "1/160": 0x80A0,
+    "1/125": 0x807D,
+    "1/120": 0x8078,
+    "1/100": 0x8064,
+    "1/90": 0x805A,
+    "1/80": 0x8050,
+    "1/60": 0x803C,
+    "1/50": 0x8032,
+    "1/40": 0x8028,
+    "1/30": 0x801E,
+    "1/25": 0x8019,
+    "1/20": 0x8014,
+    "1/15": 0x800F,
+    "1/10": 0x800A,
+    "1/8": 0x8008,
+}
+
+# Modo de exposición (0x02/0x1e) — enum tentativo (afinar por pantalla)
+EXPOSURE_MODE = {"auto": 0x00, "manual": 0x03, "shutter_pri": 0x01, "iso_pri": 0x02}
+
+
+def _backend():
+    try:
+        import libusb_package
+
+        return libusb_package.get_libusb1_backend()
+    except Exception:
+        return None
+
+
+class Pocket4:
+    """Conexión de control. Úsala como context manager:
+    with Pocket4() as cam:
+        cam.set_video("4k", 30)
+        cam.pan(30, 1.0)
+    """
+
+    def __init__(self):
+        import usb.core
+
+        self._usb = __import__("usb.util", fromlist=["util"])
+        self.dev = usb.core.find(idVendor=VID, idProduct=PID, backend=_backend())
+        if self.dev is None:
+            raise RuntimeError(
+                "Osmo Pocket 4 no encontrada por USB (prendida y por USB-C?)."
+            )
+        try:
+            self.dev.set_configuration()
+        except Exception:
+            pass
+        intf = self.dev.get_active_configuration()[(IFACE, 0)]
+        try:
+            if self.dev.is_kernel_driver_active(IFACE):
+                self.dev.detach_kernel_driver(IFACE)
+        except Exception:
+            pass
+        self._usb.claim_interface(self.dev, IFACE)
+        self.ep_out = self.ep_in = None
+        for ep in intf:
+            if (
+                self._usb.endpoint_direction(ep.bEndpointAddress)
+                == self._usb.ENDPOINT_OUT
+            ):
+                self.ep_out = ep
+            else:
+                self.ep_in = ep
+        if not self.ep_out or not self.ep_in:
+            raise RuntimeError("No encontré los endpoints BULK de la interface 4.")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        try:
+            self._usb.release_interface(self.dev, IFACE)
+        except Exception:
+            pass
+
+    # ---- transporte ----
+    def _drain(self, secs):
+        import usb.core
+        from osmo import duml
+
+        t = time.time()
+        buf = bytearray()
+        while time.time() - t < secs:
+            try:
+                buf.extend(bytes(self.ep_in.read(4096, timeout=120)))
+            except usb.core.USBError:
+                break
+        return list(duml.scan_stream(bytearray(buf)))
+
+    def send(self, cmd_set, cmd_id, payload=b"", rcv=CAM, wait=0.6):
+        """Manda un DUML y devuelve el payload de respuesta (bytes) o None."""
+        import usb.core
+        from osmo import duml
+
+        self._drain(0.1)
+        frame = duml.build(HOST, rcv, cmd_set, cmd_id, bytes(payload))
+        try:
+            self.ep_out.write(frame, timeout=1500)
+        except usb.core.USBError as e:
+            return ("werr", str(e))
+        for p in self._drain(wait):
+            if (
+                p["cmd_set"] == cmd_set
+                and p["cmd_id"] == cmd_id
+                and (p["flags"] & 0x80)
+            ):
+                return p["payload"]
+        return None  # sin respuesta (a veces = aplicado, p.ej. cambios de modo)
+
+    @staticmethod
+    def _ok(resp):
+        return resp == b"\x00" or resp is None
+
+    # ---- video ----
+    def set_video(self, res, fps):
+        """res: clave de RES o código int. fps: 24/30/60 o código int.
+        OJO: el código de resolución válido depende de la orientación física."""
+        rc = RES.get(res, res) if isinstance(res, str) else res
+        fc = FPS.get(fps, fps)
+        resp = self.send(0x02, 0x18, bytes([rc, fc, 0, 0, 0]))
+        return self._ok(resp), resp
+
+    # ---- grabación (TOGGLE: alterna grabar/parar) ----
+    def record_toggle(self):
+        """Alterna grabación. OJO: es toggle; verifica el estado (pantalla)."""
+        return self.send(0x02, 0x02, b"\x01")
+
+    # ---- foto ----
+    def take_photo(self):
+        return self.send(0x02, 0x01, b"\x01")
+
+    def set_working_mode(self, mode):
+        return self.send(0x02, 0x10, bytes([mode]))
+
+    # ---- exposición ----
+    def set_exposure_mode(self, mode):
+        m = EXPOSURE_MODE.get(mode, mode) if isinstance(mode, str) else mode
+        return self.send(0x02, 0x1E, bytes([m]))
+
+    def set_iso(self, iso_code):
+        """iso_code: byte de parámetro ISO (del SDK). Requiere exposición Manual/ISO-pri."""
+        return self.send(0x02, 0x2A, bytes([iso_code & 0xFF]))
+
+    def set_shutter(self, shutter):
+        """shutter: clave de SHUTTER ('1/50') o código u16. Requiere Manual/Shutter-pri."""
+        code = SHUTTER.get(shutter, shutter) if isinstance(shutter, str) else shutter
+        return self.send(
+            0x02, 0x28, bytes([0x01, code & 0xFF, (code >> 8) & 0xFF, 0x00])
+        )
+
+    def set_ev(self, ev_code):
+        """ev_code: paso de compensación (byte con signo tentativo)."""
+        return self.send(0x02, 0x2E, bytes([ev_code & 0xFF]))
+
+    def set_white_balance(self, wb_code):
+        return self.send(0x02, 0x2C, bytes([wb_code & 0xFF]))
+
+    # ---- gimbal (velocidad continua; deg/s) ----
+    def gimbal_speed(self, yaw=0.0, roll=0.0, pitch=0.0):
+        """Fija velocidad instantánea del gimbal (grados/s). Hay que refrescarlo
+        periódicamente y mandar 0 para frenar."""
+        vals = [0, 0, 0]
+        vals[GIMBAL_AXIS["yaw"]] = int(yaw * 10)
+        vals[GIMBAL_AXIS["roll"]] = int(roll * 10)
+        vals[GIMBAL_AXIS["pitch"]] = int(pitch * 10)
+        pl = struct.pack("<hhh", *vals) + bytes([0x81, 0x80])
+        return self.send(0x04, 0x0C, pl, rcv=GIMBAL, wait=0.1)
+
+    def gimbal_stop(self):
+        return self.send(
+            0x04, 0x0C, b"\x00\x00\x00\x00\x00\x00\x81\x00", rcv=GIMBAL, wait=0.1
+        )
+
+    def gimbal_move(self, axis, deg_s, duration):
+        """Mueve un eje ('yaw'/'roll'/'pitch') a deg_s grados/s por 'duration' seg y frena."""
+        kw = {axis: deg_s}
+        t = time.time()
+        while time.time() - t < duration:
+            self.gimbal_speed(**kw)
+            time.sleep(0.08)
+        for _ in range(3):
+            self.gimbal_stop()
+            time.sleep(0.04)
+
+    def pan(self, deg_s, duration):
+        self.gimbal_move("yaw", deg_s, duration)
+
+    def tilt(self, deg_s, duration):
+        self.gimbal_move("pitch", deg_s, duration)
+
+
+def _cli():
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Control de la Osmo Pocket 4 desde la PC")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    v = sub.add_parser("video")
+    v.add_argument("res")
+    v.add_argument("fps", type=int)
+    sub.add_parser("record")
+    sub.add_parser("photo")
+    g = sub.add_parser("gimbal")
+    g.add_argument("axis", choices=list(GIMBAL_AXIS))
+    g.add_argument("deg_s", type=float)
+    g.add_argument("secs", type=float)
+    em = sub.add_parser("expmode")
+    em.add_argument("mode")
+    iso = sub.add_parser("iso")
+    iso.add_argument("code", type=lambda x: int(x, 0))
+    sh = sub.add_parser("shutter")
+    sh.add_argument("value")
+    ev = sub.add_parser("ev")
+    ev.add_argument("code", type=lambda x: int(x, 0))
+    a = ap.parse_args()
+    with Pocket4() as cam:
+        if a.cmd == "video":
+            print(cam.set_video(a.res, a.fps))
+        elif a.cmd == "record":
+            print("toggle grabación (verifica pantalla):", cam.record_toggle())
+        elif a.cmd == "photo":
+            print(cam.take_photo())
+        elif a.cmd == "gimbal":
+            cam.gimbal_move(a.axis, a.deg_s, a.secs)
+            print("ok")
+        elif a.cmd == "expmode":
+            print(cam.set_exposure_mode(a.mode))
+        elif a.cmd == "iso":
+            print(cam.set_iso(a.code))
+        elif a.cmd == "shutter":
+            print(cam.set_shutter(a.value))
+        elif a.cmd == "ev":
+            print(cam.set_ev(a.code))
+
+
+if __name__ == "__main__":
+    _cli()
