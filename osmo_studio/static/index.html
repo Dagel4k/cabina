@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Osmo Studio</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Osmo&nbsp;Studio</div>
+    <div class="topstate">
+      <span id="link-dot" class="dot" title="enlace"></span>
+      <span id="mode-label" class="mode-label">—</span>
+      <span id="rec-badge" class="rec-badge off">● REC</span>
+    </div>
+  </header>
+
+  <div id="overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h2>Cámara no alcanzable</h2>
+      <p id="overlay-reason"></p>
+      <p class="hint">Conecta la Osmo Pocket 4 por USB-C y enciéndela. En Windows,
+        asigna el driver <b>WinUSB</b> a “BULK Interface (Interface 4)” con
+        <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.</p>
+      <button id="retry">Reintentar</button>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="card">
+      <h3>Modo</h3>
+      <div class="row" id="modes">
+        <button data-mode="video">Video</button>
+        <button data-mode="photo">Foto</button>
+        <button data-mode="slowmo">Slow&nbsp;Mo</button>
+        <button data-mode="timelapse">Timelapse</button>
+      </div>
+      <div class="row grabar">
+        <button id="rec" class="rec">● REC</button>
+        <button id="stop" class="stop">■ STOP</button>
+        <button id="photo" class="photo">◉ Foto</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Video</h3>
+      <label>Resolución
+        <select id="res">
+          <option value="4k">4K (horizontal)</option>
+          <option value="1080">1080p (horizontal)</option>
+          <option value="3k_vert">3K vertical</option>
+        </select>
+      </label>
+      <label>FPS
+        <select id="fps"><option>24</option><option>30</option><option>60</option></select>
+      </label>
+      <button id="apply-video">Aplicar</button>
+    </section>
+
+    <section class="card">
+      <h3>Exposición <span class="tag">fijado desde PC</span></h3>
+      <label>Modo
+        <select id="expmode"><option value="manual">Manual</option><option value="auto">Auto</option></select>
+      </label>
+      <label>ISO <select id="iso"></select></label>
+      <label>Obturador <select id="shutter"></select></label>
+      <label>EV <input id="ev" type="number" min="-3" max="3" step="0.33" value="0" /></label>
+      <label>WB (K)
+        <input id="wb" type="number" min="2000" max="10000" step="100" value="5600" />
+        <button id="wb-auto" class="mini">Auto</button>
+      </label>
+      <button id="apply-exp">Aplicar exposición</button>
+    </section>
+
+    <section class="card">
+      <h3>Gimbal</h3>
+      <div class="pad">
+        <button class="g up"    data-axis="pitch" data-dir="1">▲</button>
+        <button class="g left"  data-axis="yaw"   data-dir="-1">◀</button>
+        <button class="g center" id="g-center">⊙</button>
+        <button class="g right" data-axis="yaw"   data-dir="1">▶</button>
+        <button class="g down"  data-axis="pitch" data-dir="-1">▼</button>
+      </div>
+      <div class="row">
+        <button class="g roll" data-axis="roll" data-dir="-1">⟲ roll</button>
+        <button class="g roll" data-axis="roll" data-dir="1">roll ⟳</button>
+      </div>
+      <label>Velocidad <input id="g-speed" type="range" min="10" max="120" value="40" /></label>
+      <p class="hint">Mantén presionado o usa las flechas del teclado.</p>
+    </section>
+
+    <section class="card">
+      <h3>Presets</h3>
+      <div class="row">
+        <input id="preset-name" placeholder="nombre del look" />
+        <button id="preset-save">Guardar actual</button>
+      </div>
+      <ul id="preset-list" class="presets"></ul>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
