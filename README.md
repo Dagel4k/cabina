@@ -56,8 +56,11 @@ python tools/listen.py      # connect, handshake, print decoded live telemetry
 - [x] Read full camera state and decode the resolution map.
 - [x] Join the camera's Wi-Fi from the PC; find the DUML-over-TCP control port (7001).
 - [x] Extract the DUML command table and confirm `set_camera_video_format` = `0x02/0x18`.
-- [ ] Pin down the `0x18` request payload (DM36X `0x08` answers `00` — needs a definitive re-test with a different mode).
-- [ ] Decode the `cmd_set 0x21` topic/protobuf path (likely where modern settings actually apply).
+- [x] Prove the legacy `0x18` is **inert** (acks every value, applies none — 64-value sweep) and
+      decompile the **real 8-byte wire format** `[u32 resolution][u32 frameRate]` from the SDK.
+- [ ] Read the camera's **supported-modes vector** (`[u32 count][(res,fps)×count]`) to get the real
+      enum integers and answer the open-gate/4K-vertical cap question.
+- [ ] Reverse `DjiMsgCameraExtendCmdSetCtrl` (`0x02/0xde`) — the modern `DjiValue` setter — and apply a mode.
 - [ ] Gimbal control over BLE.
 - [ ] Test out-of-menu modes (the "open-gate" question).
 

@@ -113,20 +113,46 @@ decodes all DUML; `tools/btsnoop_duml.py` is the simpler contiguous-CRC scanner 
 - **`set_camera_video_format = cmd_set 0x02, cmd_id 0x18`** (`dji_cmd_base_req<1,2,24,...>`), confirmed.
   The `0x18` we tried from day one was always the right command.
 
-## 8. Empirical `0x18` results and the real path
+## 8. `0x18` is a dead command — the real wire format (from the SDK)
 
-- `0x02/0x18` over BLE: → `WIFI (0x07)` = **`0xe0`** (reject); → `CAMERA (0x01)` = no response;
-  → **`DM36X (0x08)` = resp `00`** with payload `[video_format, fps, fov]` (e.g. `6c 03 00`).
-- The `00` from the DM36X SoC may be **success OR a receipt-ack — inconclusive so far**: the test set
-  4K on a camera already in 4K, so no visible change was possible. **Definitive re-test: set a clearly
-  different mode (e.g. 1080p or vertical) and watch `video_format` / the screen.** See `exploration/confirm_set.py`.
-- The request struct layout is **not in the symbols** (no DWARF); DJI builds it via a reflective
-  `DjiValue` serializer. The modern cameras also expose a **topic/protobuf** path (`cmd_set 0x21`,
-  `dji_proto_camera_..._video_format`), which may be the one that actually applies.
+Two things are now settled, one empirically on the device and one from the SDK binary.
+
+**`0x02/0x18` is inert on this firmware.** With the camera in 1080p (so a change *would* be
+visible), we swept `cmd_id 0x18 → DM36X(0x08)` across resolution values `0x00..0x3f` using the
+correct 8-byte body. **Every single value answered `00` (accepted) and nothing ever changed** —
+no `0xe0` boundary, no movement of `video_format` (byte 13 of `0x02/0x81`). A command that acks
+every value identically and applies none is a transport-level ack, not a setter. The legacy
+`set_camera_video_format` (`0x18`) is acknowledged but **not routed to the video pipeline** on the
+Pocket 4. See `exploration/sweep.py`, `exploration/test8.py`, `exploration/probe_read.py`.
+(`0x18` is also not a getter: a GET returns a 1-byte status, never the struct.)
+
+**The real wire format, decompiled from `libdjibase.so`:**
+
+- `dji::sdk::VideoResolutionFrameRate` serializes to **exactly 8 bytes** — `Serialization()` writes
+  `*(u32*)buf = this+0x8` (resolution) and `*(u32*)(buf+4) = this+0xc` (frameRate), returns 8. So a
+  single mode on the wire is **`[u32 resolution LE][u32 frameRate LE]`**.
+- The resolution and frameRate are **plain integers, with no string/name table**. `to_json` emits
+  them via rapidjson `::Int` as `{"resolution": <int>, "frameRate": <int>}` — the enum value *is* the
+  number. (So the 1-byte status codes in §4 — `0x0a/0x10/0x42/0x6c` — are a **different, compact
+  status encoding**, not these enum integers. The enum integers are still unknown and must be read
+  from the device, see below.)
+- The camera advertises its supported modes as a vector:
+  `VideoResolutionFrameRateRangeMsg::Deserialization` → `VectorFromByte<VideoResolutionFrameRate>`
+  reads **`[u32 count][ (u32 resolution, u32 frameRate) × count ]`**. Reading this from the camera
+  (key `KeyVideoResolutionFrameRateRangeTopicPush`) gives the **real enum integers** for every
+  exposed mode — ground truth, and the direct answer to "is a 4K-vertical / open-gate value capped
+  out of the list?". Decompiles in `exploration/ghidra_json.java` / `ghidra_enum.java`.
+
+**The modern setter is `DjiMsgCameraExtendCmdSetCtrl` (`cmd_set 0x02, cmd_id 0xde`)** — a
+`DjiValue`-serialized struct, not Google protobuf (the `DjiMsg*` symbols are C++ structs; no
+`.proto` descriptors are embedded). Capabilities come from `DjiMsgCameraCapabilityInfoGet`
+(`0x02/0xe0`), which rejects an empty body (`0xe0`) and needs a proper request struct.
 
 ## Open questions
 
-- Is `0x02/0x18 → DM36X(0x08)` with `[vf,fps,fov]` the real setter? (re-test with a different mode).
-- Exact field layout of `set_camera_video_format_req` (reflective serializer; needs deep RE or empirics).
-- The `7001` topic session handshake and the `cmd_set 0x21` protobuf path.
-- Full fps code table (24/25/48/50 codes); FTP credentials.
+- **Read the supported-modes vector from the camera** (via the range topic push or a crafted
+  `0x02/0xe0` capability request) → the real `resolution`/`frameRate` enum integers, and whether a
+  4K-vertical/open-gate combo exists but is withheld.
+- Field layout of `DjiMsgCameraExtendCmdSetCtrl_req` (`0x02/0xde`) — how a video-format set is wrapped.
+- How the app subscribes to a key/topic push over the `7001` TCP channel (or BLE).
+- Full fps enum integers; FTP credentials.
