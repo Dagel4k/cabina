@@ -22,6 +22,27 @@
     `OsmoPocket4-XXXX` / `XX:XX:XX:XX:XX:XX`.
   - Entorno: venv del proyecto en `.venv` (bleak 3.1, pyusb 1.3, fastapi/uvicorn). Correr con `.venv\Scripts\python`.
 
+- **🎚️ CÓDIGOS DE VIDEO VERIFICADOS por readback BLE (byte13/byte14), 2026-11-28:**
+  - **fps (byte14) = enum SDK**: `0x01`=24 `0x02`=25 `0x03`=30 `0x04`=48 `0x05`=50 `0x06`=60; `0x07+` rechazados a 4K.
+    (24/30/60 confirmados en pantalla; 25/48/50 por orden del enum + aceptados con readback.)
+  - **resolución (byte13) — la ORIENTACIÓN va en el código, no es física** (Daniel lo confirmó):
+    `0x6c` = **4K horizontal** (CONFIRMADO), `0x42` = **1080 vertical** (CONFIRMADO en pantalla).
+    `control.RES` viejo decía `4k=0x10` → **MAL**, la cámara rechaza `0x10` (ee). Corregido.
+  - **El resto de modos (1080-h, 2.7K, 4K-v…) NO se mapearon**: en modo video/orientación actual la
+    cámara solo aceptó `0x6c` y `0x42`; los demás candidatos → `ee`. Mapearlos requiere que Daniel
+    **ciclee el menú de resolución de la cámara** mientras se captura byte13 (NO adivinar etiquetas).
+  - **GOTCHA rate-limit**: mandar muchos `set_video` inválidos seguidos **bloquea** la cámara (todo `ee`,
+    incluso combos válidos). El barrido debe ser gentil (pocos, con pausa, volviendo a un modo bueno).
+
+- **💤 KEEP-ALIVE (anti auto-apagado) — IMPLEMENTADO, PENDIENTE DE VERIFICAR:**
+  - La cámara se **auto-apaga** tras ~minutos sin actividad (primero standby = interfaces USB "Unknown",
+    luego power-off = desaparece de USB). Durante los barridos (comandos cada 1-3s) se mantiene despierta.
+  - Comando: **`heartbeat()` = `0x00/0x0e` (dji_general_heartbeat_req) a rcv=0x00** (a rcv=0x01/0x08 da `e0`;
+    a rcv=0x00 no se rechaza, sin respuesta = broadcast). `CameraService.start_heartbeat()` lo manda cada 20s.
+  - **NO verificado end-to-end**: la cámara se durmió/apagó en un hueco de edición antes de validar que el
+    latido la mantiene. Validar: encender cámara + servidor corriendo + esperar >3 min + ver que sigue viva.
+    Si el latido solo no basta, alternativa: mandar un comando benigno procesado (p.ej. `gimbal_stop`) periódico.
+
 
 - **🎉 CONTROL DE VIDEO DESDE LA PC — CONFIRMADO EN HARDWARE (2026-11-28).** Mandando
   `0x02/0x18` por **USB-C, iface 4** (host USB `0x2a` → cámara `0x01`), con payload de **5 bytes
