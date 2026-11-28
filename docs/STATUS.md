@@ -65,14 +65,22 @@ Con la cámara por USB-C, `usb_duml.py enum` mapeó `2CA3:0020`, config 1, 9 int
 - Almacenamiento: E: es una USB de música del usuario, NO la cámara; el MTP "Pocket4" no está
   montado como unidad navegable → editar config por storage no está disponible ahora.
 
+**Transporte USB = Android AOA / fd (RE de `UsbDeviceServicePort`):** el SDK loguea
+`"[AOA]onUsbConnected fd = N"` → la conexión USB es **Android Open Accessory basada en file
+descriptor**: la capa Java (Android `UsbManager`) abre el dispositivo, elige interfaz/endpoints y pasa
+el `fd` al nativo; el nativo solo hace bulk transfers sobre ese fd. **No hay handshake de aplicación
+especial antes de los comandos.** ⇒ la iface 3 hace timeout porque **es la interfaz equivocada**, no
+por falta de handshake; el canal de comandos es otra de las BULK (4–7). La selección exacta vive en
+Java/Android (no en el nativo legible) → en PC toca probar cada interfaz.
+
 Pendiente, por prioridad:
 
-1. **WinUSB (Zadig) en las ifaces 4–7** (requiere la GUI admin del usuario, ~2 min) → reclamarlas y
-   probar `0x18 [res,fps,s2,s3,s4]` en el canal DUML correcto. ← desbloqueo principal.
-2. **RE del init del transporte USB en el SDK** (`BaseAbstraction`): qué envía ANTES de los comandos,
-   por qué iface 3 NAK-ea el OUT. No necesita la cámara.
-3. **Sesión Wi-Fi `7001`**: entender su register/subscribe y mandar `0x18` ahí (ya con el payload correcto).
-4. **FTP (`:21`)**: crackear credenciales para leer/editar config.
+1. **WinUSB (Zadig) en las ifaces 4,5,6,7** (requiere la GUI admin del usuario, ~2 min) → reclamarlas
+   y `usb_duml.py probe` + `setvideo` para hallar y usar el canal DUML correcto. ← **desbloqueo principal.**
+   (iface 3 ya se descartó: es la equivocada.)
+2. **Sesión Wi-Fi `7001`**: reintentar `0x18` con el payload correcto `[res,fps,s2,s3,s4]` (antes se
+   probó con payloads equivocados); entender su register/subscribe si sigue ignorando.
+3. **FTP (`:21`)**: crackear credenciales para leer/editar config.
 
 Nota: el `0xde` (`DjiMsgCameraExtendCmdSetCtrl`) resultó NO ser el setter de resolución; el setter
 es `0x18`. (Dato corregido respecto a notas previas.)
