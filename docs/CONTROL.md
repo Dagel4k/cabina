@@ -16,7 +16,7 @@ manda por `BaseAbstraction::SendSetPack`. Es decir: `payload = [valor_protocolo(
 | función | cmd_set/id | payload | estado |
 |---------|-----------|---------|--------|
 | **Resolución + fps** | `0x02/0x18` | `[res, fps, s2, s3, s4]` (5 B) | ✅ **confirmado en hardware** |
-| **Grabar / parar** | `0x02/0x02` | `[0x01]` inicia, `[0x00]` detiene | ✅ **confirmado en hardware** |
+| **Grabar (toggle)** | `0x02/0x02` | `[0x01]` **alterna** grabar/parar (NO es 01=start/00=stop; `[00]` se porta raro) | ✅ confirmado; ⚠️ leer estado antes de togglear |
 | Foto | `0x02/0x01` | — (necesita modo foto + payload correcto) | ⏳ pendiente (dio `e3`/`d9`) |
 | Modo de trabajo (foto/video) | `0x02/0x10` | enum (el byte simple dio `e0`) | ⏳ pendiente |
 | ISO | `0x02/0x2a` | `[GetISOParameterByISOType(iso)]` (1 B) + modo Manual | ⏳ RE hecho, falta probar |
@@ -38,8 +38,7 @@ res vertical `0x6c`=3K `0x42`=otro. Los `res` dependen de la orientación físic
 python exploration/usb_duml.py enum                 # mapa de interfaces USB
 python exploration/usb_duml.py setvideo 10 03       # 4K 30fps (horizontal)
 python exploration/usb_duml.py setvideo 6c 03       # 3K vertical 30fps
-python exploration/usb_duml.py record on            # inicia grabacion
-python exploration/usb_duml.py record off           # detiene
+python exploration/usb_duml.py record               # ALTERNA grabar/parar (toggle) — verifica pantalla
 python exploration/usb_duml.py send 02 2a 00        # DUML arbitrario (para probar setters)
 ```
 
