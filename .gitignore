@@ -10,7 +10,6 @@ env/
 *.pcapng
 *.pcap
 bugreport*.zip
-btsnoop*
 *.output
 status_log.txt
 
