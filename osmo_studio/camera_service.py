@@ -147,17 +147,24 @@ class CameraService:
         if self._ble is not None:
             self._ble.stop()
 
-    # ---- keep-alive (latido para que la cámara no se auto-apague) ----
-    def start_heartbeat(self, interval=20):
-        """Manda un latido cada 'interval' s para que la cámara no se duerma.
-        Así se puede trabajar sin tocar la cámara físicamente. Idempotente."""
+    # ---- keep-alive del enlace USB (el auto-apagado se desactiva en el menú de la cámara) ----
+    def _keepalive_tick(self):
+        """Ping ligero (0x00/0x0e) solo para mantener caliente el enlace USB (evita que
+        Windows lo suspenda). El AUTO-APAGADO de la cámara NO se resetea por software:
+        se desactiva en el menú de la cámara (Auto apagado = Nunca), que es la solución real.
+        (Reaplicar el modo de video NO funcionó: la cámara ignora un set sin cambio.)"""
+        self.do("heartbeat")
+
+    def start_heartbeat(self, interval=60):
+        """Mantiene la cámara despierta con actividad real cada 'interval' s, para poder
+        trabajar sin tocarla físicamente. Idempotente."""
         if self._hb is not None:
             return
         stop = threading.Event()
 
         def loop():
             while not stop.is_set():
-                self.do("heartbeat")  # bajo el lock; ignora si está desconectada
+                self._keepalive_tick()
                 stop.wait(interval)
 
         t = threading.Thread(target=loop, name="keep-alive", daemon=True)
