@@ -17,7 +17,7 @@ def _default_factory():
 
 
 class CameraService:
-    def __init__(self, factory=None):
+    def __init__(self, factory=None, ble_reader=None):
         self._factory = factory or _default_factory
         self._lock = threading.RLock()
         self._cam = None
@@ -29,6 +29,8 @@ class CameraService:
         self._last_push = 0.0
         self._reader = None
         self._reader_stop = None
+        # espejo en vivo por BLE (None = sin espejo; se arranca con start_ble())
+        self._ble = ble_reader
 
     # ---- conexión ----
     def _ensure(self):
@@ -129,21 +131,68 @@ class CameraService:
             self._reader_stop.set()
             self._reader = self._reader_stop = None
 
+    # ---- espejo en vivo por BLE ----
+    def start_ble(self):
+        """Arranca el lector BLE (espejo del estado real). Idempotente."""
+        if self._ble is None:
+            from osmo.ble_reader import BleReader
+
+            self._ble = BleReader()
+        self._ble.start()
+
+    def stop_ble(self):
+        if self._ble is not None:
+            self._ble.stop()
+
+    def _live_state(self):
+        """(live_dict, ble_info) desde el push BLE, o ({}, desconectado)."""
+        if self._ble is None:
+            return {}, {"connected": False, "age_s": None, "name": None}
+        snap = self._ble.snapshot()
+        live = {}
+        raw = snap.get("raw", {})
+        if snap.get("connected") and raw.get("0281"):
+            from osmo.ble_decode import parse_shot_params
+
+            live = parse_shot_params(bytes.fromhex(raw["0281"]))
+        return live, {
+            "connected": bool(snap.get("connected")),
+            "age_s": snap.get("age_s"),
+            "name": snap.get("name"),
+        }
+
     # ---- estado ----
     def status(self):
         with self._lock:
-            settings = {}
+            last_set = {}
             if self._cam is not None:
-                settings = dict(getattr(self._cam, "last_set", {}))
-            link_age = time.time() - self._last_push if self._last_push else None
+                last_set = dict(getattr(self._cam, "last_set", {}))
+            # canoniza: wb -> white_balance (para que el valor BLE lo pueda sobreescribir)
+            if "wb" in last_set:
+                last_set.setdefault("white_balance", last_set.pop("wb"))
+
+            live, ble = self._live_state()
+            merged = dict(last_set)
+            origin = {k: "pc" for k in last_set}  # fijado desde PC (optimista)
+            for k, v in live.items():
+                merged[k] = v
+                origin[k] = "ble"  # leído en vivo de la cámara
+
+            # link-alive: el push BLE manda; si no hay espejo, cae al poll USB
+            if ble["connected"] and ble["age_s"] is not None:
+                age = ble["age_s"]
+                alive = age < 3.0
+            else:
+                age = time.time() - self._last_push if self._last_push else None
+                alive = age is not None and age < 3.0
+
             return {
-                "connected": self.reachable,
+                "connected": self.reachable,  # control USB alcanzable
                 "reason": self.reason,
-                "source": "pc",  # los valores son optimistas (fijados desde PC)
+                "source": "ble" if ble["connected"] else "pc",
                 "recording": {"state": self._recording, "inferred": True},
-                "link": {
-                    "alive": link_age is not None and link_age < 3.0,
-                    "age_s": link_age,
-                },
-                **settings,
+                "link": {"alive": alive, "age_s": age},
+                "ble": ble,  # estado del espejo (conectado?, edad, nombre)
+                "origin": origin,  # por campo: "ble" (en vivo) | "pc" (fijado)
+                **merged,
             }

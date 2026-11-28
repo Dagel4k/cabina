@@ -124,3 +124,22 @@ a{color:var(--accent)}
 .toast.ok{border-color:#2a6f55;color:var(--ok)}
 .toast.err{border-color:#7a3030;color:#ff8178}
 .toast.warn{border-color:#7a6424;color:var(--warn)}
+
+/* ---------- barra de estado EN VIVO (espejo) ---------- */
+.livebar{background:linear-gradient(180deg,#0c1016,#0a0d12);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+.live-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.live-title{font-size:11px;letter-spacing:2px;color:var(--mut);font-weight:700}
+.live-legend{font-size:10px;color:var(--dim);display:flex;align-items:center;gap:4px}
+.mirror-tag{margin-left:auto;font-size:10px;letter-spacing:.5px;color:var(--dim);
+  border:1px solid var(--line2);border-radius:20px;padding:3px 10px}
+.mirror-tag.on{color:var(--ok);border-color:#2a6f55}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.lv{position:relative;background:#0b0e13;border:1px solid var(--line);border-radius:10px;
+  padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.lv-k{font-size:9px;letter-spacing:1.5px;color:var(--dim)}
+.lv-v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
+  font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;color:var(--fg);line-height:1.1}
+.src{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:transparent}
+.src.ble{background:var(--ok);box-shadow:0 0 7px var(--ok)}
+.src.pc{background:var(--dim)}

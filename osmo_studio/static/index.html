@@ -50,6 +50,24 @@
       </div>
     </section>
 
+    <!-- barra de estado EN VIVO (espejo real de la cámara por BLE) -->
+    <section class="livebar" id="livebar" aria-label="Estado en vivo de la cámara">
+      <div class="live-head">
+        <span class="live-title">◉ ESTADO EN VIVO</span>
+        <span class="live-legend"><i class="src ble"></i>en vivo&nbsp;·&nbsp;<i class="src pc"></i>desde PC&nbsp;·&nbsp;— sin dato</span>
+        <span id="mirror-tag" class="mirror-tag">espejo ○ sin BLE</span>
+      </div>
+      <div class="live-grid">
+        <div class="lv"><span class="lv-k">RES</span><b class="lv-v" id="lv-res">—</b><i class="src" id="s-resolution"></i></div>
+        <div class="lv"><span class="lv-k">FPS</span><b class="lv-v" id="lv-fps">—</b><i class="src" id="s-fps"></i></div>
+        <div class="lv"><span class="lv-k">ISO</span><b class="lv-v" id="lv-iso">—</b><i class="src" id="s-iso"></i></div>
+        <div class="lv"><span class="lv-k">OBT</span><b class="lv-v" id="lv-shutter">—</b><i class="src" id="s-shutter"></i></div>
+        <div class="lv"><span class="lv-k">EV</span><b class="lv-v" id="lv-ev">—</b><i class="src" id="s-ev"></i></div>
+        <div class="lv"><span class="lv-k">WB</span><b class="lv-v" id="lv-wb">—</b><i class="src" id="s-white_balance"></i></div>
+        <div class="lv"><span class="lv-k">EXP</span><b class="lv-v" id="lv-exp">—</b><i class="src" id="s-exposure_mode"></i></div>
+      </div>
+    </section>
+
     <div class="cards">
       <section class="card">
         <h3>Video</h3>
@@ -66,7 +84,7 @@
       </section>
 
       <section class="card">
-        <h3>Exposición <span class="tag">valores desde PC</span></h3>
+        <h3>Exposición <span class="tag" id="exp-tag">ajustar desde PC</span></h3>
         <div class="field"><label>Modo</label>
           <select id="expmode"><option value="manual">Manual</option><option value="auto">Auto</option></select></div>
         <div class="field"><label>ISO</label><select id="iso"></select></div>

@@ -40,13 +40,51 @@ function render(st) {
   b.classList.toggle("on", rs === "on");
   $("#rec-note").textContent = rs === "on" ? "inferido · verifica en cámara"
     : rs === "unknown" ? "estado incierto" : "";
-  if (st.iso) $("#iso").value = st.iso;
-  if (st.shutter) $("#shutter").value = st.shutter;
-  if (st.wb && st.wb !== "auto") $("#wb").value = st.wb;
+  // reflejar en los controles sólo si el valor en vivo es una opción válida
+  if (ISO.includes(Number(st.iso))) $("#iso").value = Number(st.iso);
+  if (SHUTTER.includes(st.shutter)) $("#shutter").value = st.shutter;
+  if (typeof st.white_balance === "number") $("#wb").value = st.white_balance;
   document.querySelectorAll("#modes button").forEach((x) =>
     x.classList.toggle("active", x.dataset.mode === st.mode));
+  renderLive(st);
+}
+
+// ---------- monitor EN VIVO (espejo real por BLE) ----------
+function shortRes(v) {
+  if (v == null) return null;
+  const s = String(v);
+  if (/4k/i.test(s)) return "4K";
+  if (/1080/.test(s)) return /vert/i.test(s) ? "1080↕" : "1080p";
+  if (/3k/i.test(s)) return "3K↕";
+  return s.replace(/\s*\(.*\)\s*/, "");
+}
+const setLive = (sel, val) => { const e = $(sel); if (e) e.textContent = (val == null || val === "") ? "—" : val; };
+function renderLive(st) {
+  const o = st.origin || {}, ble = st.ble || {};
+  setLive("#lv-res", shortRes(st.resolution));
+  setLive("#lv-fps", st.fps);
+  setLive("#lv-iso", st.iso);
+  setLive("#lv-shutter", st.shutter);
+  setLive("#lv-ev", st.ev == null ? null : (st.ev > 0 ? "+" + st.ev : st.ev));
+  setLive("#lv-wb", st.white_balance == null ? null : (st.white_balance === "auto" ? "auto" : st.white_balance + "K"));
+  setLive("#lv-exp", st.exposure_mode);
+  for (const k of ["resolution", "fps", "iso", "shutter", "ev", "white_balance", "exposure_mode"]) {
+    const e = $("#s-" + k);
+    if (e) e.className = o[k] === "ble" ? "src ble" : o[k] === "pc" ? "src pc" : "src";
+  }
+  const mt = $("#mirror-tag");
+  if (mt) { mt.textContent = ble.connected ? "espejo ● en vivo" : "espejo ○ sin BLE"; mt.classList.toggle("on", !!ble.connected); }
+  const et = $("#exp-tag");
+  if (et) et.textContent = (o.iso === "ble" || o.exposure_mode === "ble") ? "en vivo" : "ajustar desde PC";
 }
 const refresh = async () => render(await api("/api/status"));
+
+// el estado se recibe en vivo por WebSocket (0.5 s); el poll es sólo respaldo
+function openStateWs() {
+  const w = new WebSocket(`ws://${location.host}/ws/state`);
+  w.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch (_) {} };
+  w.onclose = () => setTimeout(openStateWs, 1000);
+}
 
 // ---------- exposición: gating por modo ----------
 function gateExposure() {
@@ -88,7 +126,7 @@ function wire() {
   $("#photo").onclick = async () => { flag(await post("/api/photo"), "Foto tomada", "Foto rechazada (¿modo foto?)"); refresh(); };
   $("#retry").onclick = async () => { render(await post("/api/connect")); };
 
-  wireGimbal(); wirePresets();
+  wireGimbal(); wirePresets(); openStateWs();
 }
 
 // ---------- gimbal ----------
@@ -157,4 +195,4 @@ async function loadPresets() {
 
 wire();
 refresh();
-setInterval(refresh, 1500);
+setInterval(refresh, 3000); // respaldo; el WS /ws/state empuja en vivo

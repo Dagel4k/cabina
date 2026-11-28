@@ -23,7 +23,7 @@ def main():
 
     service = CameraService()
     service.connect()
-    service.start_reader()  # telemetría en segundo plano (link-alive)
+    service.start_ble()  # espejo en vivo del estado real (BLE lee, USB controla)
     app = create_app(service, PresetStore())
 
     url = f"http://{a.host}:{a.port}"
