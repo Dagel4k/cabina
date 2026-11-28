@@ -29,19 +29,32 @@
 | Captura de Mimo (MITM Wi-Fi / Frida) | Sin 2º teléfono; Mimo es Flutter (lógica en `libapp.so` nativo, no legible en jadx); PairIP/AppGuard bloquean Frida; SoftAP acepta 1 cliente. | 11-27 |
 | `OP-041.db` como tabla de capacidades | Es metadata de **clips grabados**, no la lista de modos soportados. | 11-27/28 |
 
-## 🚧 Frontera real (lo que de verdad falta para control de video / descapado)
+## 🧩 Comando y payload RESUELTOS (RE del SDK, 2026-11-28) — ver PROTOCOL.md §9
 
-El control moderno de video **no** está en el path BLE DUMLv1. Vive en el setter
-**`DjiMsgCameraExtendCmdSetCtrl` (`0x02/0xde`)**, un struct `DjiValue` armado por reflexión a
-través de varias capas de `libdjisdk_jni.so`. Para avanzar hace falta **una** de estas, y ninguna
-es trivial:
+Descompilando `CameraVideoModule::SetVideoResolutionFrameRate` y `VideoResolutionFrameRateSet` en
+`libdjisdk_jni.so` quedó claro cómo el SDK oficial setea el modo de video:
 
-1. **RE del request `0x02/0xde`**: reconstruir el formato del body (constructores en `gproj2`/djisdk
-   `0x19f7210` y `0x19f72a8`). Sin esto no hay qué mandar, ni por BLE ni por Wi-Fi.
-2. **Handshake de sesión del 7001**: averiguar por qué 7001 ignora comandos (falta un register/subscribe).
-3. **FTP (`:21`)**: crackear credenciales para leer/editar config en la cámara.
+- **Comando = `0x02/0x18`** (el SDK arma `dji_cmd_base_req<1,2,24,set_camera_video_format_req,...>`).
+  Era el comando correcto desde el día 1; lo que fallaba era el payload y el transporte.
+- **Payload = `[res_code, fps_code, s2, s3, s4]`** (bytes, NO `[u32][u32]`). `s2..s4` = estado actual
+  del módulo (fov/ratio/encode acoplados). El path de Key API manda solo `[res_code, fps_code]`.
+- **fps_code = identidad** = enum fps del SDK = código del status byte14: `0x01`=24, `0x03`=30, `0x06`=60.
+- **res_code = `DJI_CAMERA_VIDEO_RESOLUTION`** (enum público DUML) = códigos del status byte13:
+  `0x10`=1080h, `0x6c`=4Kh, `0x42`=3Kv, `0x0a`=1080v (pasa por un remap que casi todo deja igual).
 
-Captura de Mimo = la vía que atajaría todo, pero está bloqueada (ver tabla).
+## 🚧 Frontera real (ahora es SOLO el transporte)
+
+El comando y el payload ya se saben. Lo único que falta es **el transporte que de verdad aplica el
+`0x18`**: el SDK lo manda por `BaseAbstraction::SendSetPack` = el enlace principal (USB BULK o la
+sesión Wi-Fi), NO el endpoint BLE `fff5`/DM36X (que solo ack-ea `00`). Pendiente, por prioridad:
+
+1. **USB-C BULK DUML** (interfaces clase ff / subclase 43 — el transporte que usa el SDK/Assistant de
+   escritorio). **Avenida nueva, no probada aún.** Mandar `0x18 [res,fps,s2,s3,s4]` por ahí. ← recomendado.
+2. **Sesión Wi-Fi `7001`**: entender su register/subscribe (por qué ignora comandos) y mandar `0x18` ahí.
+3. **FTP (`:21`)**: crackear credenciales para leer/editar config.
+
+Nota: el `0xde` (`DjiMsgCameraExtendCmdSetCtrl`) resultó NO ser el setter de resolución; el setter
+es `0x18`. (Dato corregido respecto a notas previas.)
 
 ## Pivote viable (si se prefiere entregable sobre descapado)
 

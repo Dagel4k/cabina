@@ -121,7 +121,10 @@ decodes all DUML; `tools/btsnoop_duml.py` is the simpler contiguous-CRC scanner 
 - **`set_camera_video_format = cmd_set 0x02, cmd_id 0x18`** (`dji_cmd_base_req<1,2,24,...>`), confirmed.
   The `0x18` we tried from day one was always the right command.
 
-## 8. `0x18` is a dead command — the real wire format (from the SDK)
+## 8. `0x18` is inert *over BLE* — but it IS the right command (see §9)
+
+> Update: §9 (decompiled from the SDK) supersedes the "dead command" framing below. `0x18` is the
+> correct setter; it just doesn't **apply** over the BLE endpoint we reached. Keep reading.
 
 Two things are now settled, one empirically on the device and one from the SDK binary.
 
@@ -162,6 +165,38 @@ This also means **video control is not on the BLE DUMLv1 path at all** — it li
 `DjiValue`-serialized struct, not Google protobuf (the `DjiMsg*` symbols are C++ structs; no
 `.proto` descriptors are embedded). Capabilities come from `DjiMsgCameraCapabilityInfoGet`
 (`0x02/0xe0`), which rejects an empty body (`0xe0`) and needs a proper request struct.
+
+## 9. The real set command, decompiled from the SDK (the correct picture)
+
+Decompiling `dji::sdk::CameraVideoModule::SetVideoResolutionFrameRate` and the key handler
+`VideoResolutionFrameRateSet` in `libdjisdk_jni.so` settles exactly how the official SDK sets a
+video mode. Scripts: `exploration/ghidra_setres.java`, `exploration/ghidra_maps.java`.
+
+- **The command is `0x02/0x18`** — the SDK builds a
+  `dji_cmd_base_req<attr=1, cmd_set=2, cmd_id=24, set_camera_video_format_req, ...>`. So `0x18` was
+  the right command all along; our earlier payloads and (crucially) transport were wrong.
+- **Payload layout (not `[u32][u32]`!):** a compact byte struct. The key-API path writes
+  `[0] = ResolutionSDKTypeToProtocolType(res)`, `[1] = FrameRateSDKTypeToProtocolType(fps)` (a log
+  line in the binary literally prints `set resolution = <byte0>, rate = <byte1>`). The
+  `CameraVideoModule` path appends **3 more bytes copied from the module's current state**
+  (`this+0xb0`): a byte and two bit-packed bytes — coupled fields (fov / ratio / encode). So the
+  request body is **`[res_code, fps_code, s2, s3, s4]`** where `s2..s4` are the *current* values.
+- **framerate code = identity.** `FrameRateSDKTypeToProtocolType` returns the value unchanged
+  (except `0xFFFF`→0). So the wire fps = the SDK fps enum = the status `byte 14` code:
+  **`0x01`=24, `0x03`=30, `0x06`=60.**
+- **resolution code = `DJI_CAMERA_VIDEO_RESOLUTION`** (the public DUML enum). It passes through a
+  small SDK→protocol remap (`resolution_sdk_protocol_map`, "return input if not found"); the protocol
+  codes are the ones the camera already reports — **`0x10`=1080h, `0x6c`=4Kh, `0x42`=3Kv, `0x0a`=1080v.**
+- **Why BLE didn't apply it:** the SDK sends via `BaseAbstraction::SendSetPack`, i.e. over the main
+  abstraction link (USB BULK or the Wi-Fi session), **not** the BLE `fff5`/DM36X endpoint we used —
+  that endpoint only acks (`00`). So the remaining unknown is the **transport that routes `0x18` to
+  the pipeline**, not the command or the payload.
+
+**Concrete next experiment:** send `0x02/0x18` with body `[res_code, fps_code, s2, s3, s4]` (take
+`s2..s4` from the current state push, override `res_code`/`fps_code`) over **(a) the USB-C BULK DUML
+interface** (class ff / subclass 43 — the transport the desktop SDK/Assistant uses) and/or **(b) the
+Wi-Fi `7001` session** once its register/subscribe handshake is understood. Success indicator = `fps`
+(`byte 14`) or a real on-screen change — not `byte 13` (preview) or `byte 24` (noise).
 
 ## Open questions
 
