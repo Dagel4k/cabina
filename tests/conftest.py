@@ -62,6 +62,9 @@ class FakeCamera:
     def record(self, on):
         return self._rec("record", (on,))
 
+    def heartbeat(self):
+        return self._rec("heartbeat", ())
+
     def gimbal_speed(self, yaw=0.0, roll=0.0, pitch=0.0):
         return self._rec("gimbal_speed", (yaw, roll, pitch))
 

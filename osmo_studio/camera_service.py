@@ -31,6 +31,9 @@ class CameraService:
         self._reader_stop = None
         # espejo en vivo por BLE (None = sin espejo; se arranca con start_ble())
         self._ble = ble_reader
+        # keep-alive (latido para que la cámara no se auto-apague)
+        self._hb = None
+        self._hb_stop = None
 
     # ---- conexión ----
     def _ensure(self):
@@ -143,6 +146,28 @@ class CameraService:
     def stop_ble(self):
         if self._ble is not None:
             self._ble.stop()
+
+    # ---- keep-alive (latido para que la cámara no se auto-apague) ----
+    def start_heartbeat(self, interval=20):
+        """Manda un latido cada 'interval' s para que la cámara no se duerma.
+        Así se puede trabajar sin tocar la cámara físicamente. Idempotente."""
+        if self._hb is not None:
+            return
+        stop = threading.Event()
+
+        def loop():
+            while not stop.is_set():
+                self.do("heartbeat")  # bajo el lock; ignora si está desconectada
+                stop.wait(interval)
+
+        t = threading.Thread(target=loop, name="keep-alive", daemon=True)
+        t.start()
+        self._hb, self._hb_stop = t, stop
+
+    def stop_heartbeat(self):
+        if self._hb_stop is not None:
+            self._hb_stop.set()
+            self._hb = self._hb_stop = None
 
     def _live_state(self):
         """(live_dict, ble_info) desde el push BLE, o ({}, desconectado)."""

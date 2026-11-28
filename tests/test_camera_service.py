@@ -50,6 +50,16 @@ def test_do_interprets_rejection_json_safe(fake_camera, fake_factory):
     assert r["resp"] == "ee"  # string, nunca bytes crudos (evita el 500)
 
 
+def test_heartbeat_sends_periodically(fake_camera, fake_factory):
+    import time
+
+    svc = CameraService(factory=fake_factory)
+    svc.start_heartbeat(interval=0.05)
+    time.sleep(0.25)
+    svc.stop_heartbeat()
+    assert any(c[0] == "heartbeat" for c in fake_camera.calls)
+
+
 def test_record_unknown_on_toggle_failure(fake_camera, fake_factory):
     def boom(*a):
         raise RuntimeError("usb desconectado")

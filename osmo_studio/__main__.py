@@ -24,6 +24,7 @@ def main():
     service = CameraService()
     service.connect()
     service.start_ble()  # espejo en vivo del estado real (BLE lee, USB controla)
+    service.start_heartbeat()  # latido: mantiene la cámara despierta (no auto-apagado)
     app = create_app(service, PresetStore())
 
     url = f"http://{a.host}:{a.port}"

@@ -25,13 +25,18 @@ GIMBAL = 0x04  # receptor gimbal
 
 # ---- tablas de códigos (confirmadas en pantalla salvo nota) ----
 # Resolución: depende de la ORIENTACIÓN FÍSICA (horizontal vs vertical).
+# CONFIRMADO por readback BLE (byte13) conduciendo set_video + lectura en pantalla (2026-11-28):
+#   0x6c = 4K horizontal   | 0x42 = 1080 vertical
+# La ORIENTACIÓN va en el código (no es física). El resto de modos (1080-h, 2.7K,
+# 4K-v, etc.) dependen de lo que la cámara ofrezca en su menú según orientación;
+# se mapearán ciclando el menú de la cámara con Daniel (no se adivinan).
 RES = {
-    "4k": 0x10,  # 3840x2160 (horizontal) — CONFIRMADO
-    "1080": 0x0A,  # 1080p (horizontal) — por confirmar etiqueta
-    "3k_vert": 0x6C,  # 1728x3072 (vertical) — CONFIRMADO
-    "vert_alt": 0x42,  # otro modo vertical — por confirmar
+    "4k": 0x6C,  # 4K horizontal — CONFIRMADO (byte13=0x6c con la cámara en 4K)
+    "1080_vert": 0x42,  # 1080 vertical — CONFIRMADO en pantalla
 }
-FPS = {24: 0x01, 30: 0x03, 60: 0x06}  # identidad con el enum del SDK — CONFIRMADO
+# enum fps del SDK = byte14 del status (readback BLE confirmó 0x01..0x06 todos aceptados).
+# 24/30/60 confirmados en pantalla; 25/48/50 por orden del enum (los únicos que faltan).
+FPS = {24: 0x01, 25: 0x02, 30: 0x03, 48: 0x04, 50: 0x05, 60: 0x06}
 
 # Gimbal: índices int16 del payload de velocidad (0x04/0x0c) — CONFIRMADO en hardware
 GIMBAL_AXIS = {
@@ -248,6 +253,14 @@ class Pocket4:
         self.last_set["resolution"], self.last_set["fps"] = res, fps
         resp = self.send(0x02, 0x18, bytes([rc, fc, 0, 0, 0]))
         return self._ok(resp), resp
+
+    # ---- keep-alive: latido para que la cámara no se auto-apague ----
+    def heartbeat(self):
+        """dji_general_heartbeat_req (0x00/0x0e) a la dirección general (rcv=0x00).
+        La app de DJI lo manda en bucle para mantener viva/despierta la cámara.
+        A rcv=0x01/0x08 lo rechaza (e0); a rcv=0x00 lo acepta (sin respuesta, broadcast).
+        Enviar cada ~20s evita el auto-apagado."""
+        return self.send(0x00, 0x0E, b"", rcv=0x00, wait=0.05)
 
     # ---- grabación: NO es toggle. [0x01]=iniciar, [0x00]=parar (CONFIRMADO). ----
     def record(self, on):
