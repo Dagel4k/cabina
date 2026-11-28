@@ -14,16 +14,19 @@ from starlette.concurrency import run_in_threadpool
 
 from .camera_service import CameraService
 from .presets import PresetStore, apply_preset
+from .shots import ShotStore
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 
-def create_app(service=None, store=None):
+def create_app(service=None, store=None, shots=None):
     service = service or CameraService()
     store = store or PresetStore()
+    shots = shots or ShotStore()
     app = FastAPI(title="Osmo Studio")
     app.state.service = service
     app.state.store = store
+    app.state.shots = shots
 
     @app.get("/api/status")
     def status():
@@ -88,6 +91,33 @@ def create_app(service=None, store=None):
         if prof is None:
             return JSONResponse({"ok": False, "reason": "not_found"}, status_code=404)
         return apply_preset(service, prof)
+
+    # ---- shot-list (secuencia de planos de un rodaje) ----
+    @app.get("/api/shots")
+    def list_shots():
+        return {"shots": shots.list()}
+
+    @app.post("/api/shots")
+    def add_shot(body: dict = Body(...)):
+        shots.add(body["name"], body.get("profile", {}), body.get("note", ""))
+        return {"shots": shots.list()}
+
+    @app.delete("/api/shots/{sid}")
+    def delete_shot(sid: str):
+        shots.delete(sid)
+        return {"shots": shots.list()}
+
+    @app.post("/api/shots/{sid}/done")
+    def done_shot(sid: str, body: dict = Body(...)):
+        shots.set_done(sid, body.get("done", True))
+        return {"shots": shots.list()}
+
+    @app.post("/api/shots/{sid}/apply")
+    def apply_shot(sid: str):
+        shot = shots.get(sid)
+        if shot is None:
+            return JSONResponse({"ok": False, "reason": "not_found"}, status_code=404)
+        return apply_preset(service, shot.get("profile", {}))
 
     @app.websocket("/ws/gimbal")
     async def ws_gimbal(ws: WebSocket):

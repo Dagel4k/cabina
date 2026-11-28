@@ -128,7 +128,39 @@ function wire() {
   $("#photo").onclick = async () => { flag(await post("/api/photo"), "Foto tomada", "Foto rechazada (¿modo foto?)"); refresh(); };
   $("#retry").onclick = async () => { render(await post("/api/connect")); };
 
-  wireGimbal(); wirePresets(); wireHotkeys(); openStateWs();
+  wireGimbal(); wirePresets(); wireShots(); wireHotkeys(); openStateWs();
+}
+
+// ---------- shot-list (planos de un rodaje) ----------
+async function wireShots() {
+  $("#shot-add").onclick = async () => {
+    const name = $("#shot-name").value.trim();
+    if (!name) return toast("Ponle nombre al plano", "warn");
+    await post("/api/shots", { name, note: $("#shot-note").value.trim(), profile: currentProfile() });
+    $("#shot-name").value = ""; $("#shot-note").value = "";
+    toast("Plano añadido"); loadShots();
+  };
+  loadShots();
+}
+async function loadShots() {
+  const { shots } = await api("/api/shots");
+  const ul = $("#shot-list"); ul.innerHTML = "";
+  shots.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.className = "shot" + (s.done ? " done" : "");
+    const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = s.done;
+    chk.title = "marcar grabado";
+    chk.onchange = async () => { await post(`/api/shots/${s.id}/done`, { done: chk.checked }); loadShots(); };
+    const info = document.createElement("div"); info.className = "shot-info";
+    const nm = document.createElement("span"); nm.className = "shot-name"; nm.textContent = `${i + 1}. ${s.name}`;
+    info.append(nm);
+    if (s.note) { const nt = document.createElement("span"); nt.className = "shot-note-txt"; nt.textContent = s.note; info.append(nt); }
+    const ap = document.createElement("button"); ap.textContent = "Aplicar"; ap.className = "primary";
+    ap.onclick = async () => { await post(`/api/shots/${s.id}/apply`); toast("Plano aplicado"); refresh(); };
+    const del = document.createElement("button"); del.textContent = "✕"; del.className = "mini";
+    del.onclick = async () => { await fetch(`/api/shots/${s.id}`, { method: "DELETE" }); loadShots(); };
+    li.append(chk, info, ap, del); ul.append(li);
+  });
 }
 
 // ---------- atajos de teclado ----------
