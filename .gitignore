@@ -18,3 +18,7 @@ status_log.txt
 .DS_Store
 .idea/
 .vscode/
+
+# research no relacionada (copiada al mover la sesión)
+research_notes/
+reports/
