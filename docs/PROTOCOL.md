@@ -70,12 +70,20 @@ fragmented (>MTU) frames before scanning.
 | 9 | image_size | |
 | 10 | image_ratio | 0x00=4:3, 0x01=16:9, **0x02=3:2** |
 | 12 | image_format | |
-| **13** | **video_format** | resolution+orientation code (see table) |
-| **14** | **video_fps** | 0x03=30, 0x06=60 |
+| **13** | **preview_format** | **live-view** resolution code — NOT the recording resolution (see note) |
+| **14** | **video_fps** | `0x01`=24, `0x03`=30, `0x06`=60 |
 | 15 | video_fov | always 0 so far |
 
-Resolution codes (confirmed): `0x0a`=1080 vertical, `0x10`=1080 horizontal,
-`0x42`=3K vertical, `0x6c`=4K horizontal. Orientation is **physical** (rotate the gimbal), not a menu toggle.
+Preview codes (byte 13): `0x0a`=1080 vertical, `0x10`=1080 horizontal, `0x42`=3K vertical,
+`0x6c`=4K horizontal. Orientation is **physical** (rotate the gimbal), not a menu toggle.
+
+**Correction (verified 2026-11-28 by diffing real menu changes):** byte 13 is the **live-view/preview**
+resolution and does **not** change when you switch the recording resolution on the camera (stayed
+`0x10` through a 1080↔4K change). **fps (byte 14) is reliable** and *does* track the menu (`0x03`→`0x01`
+when switching 30→24 fps). The **recording resolution is not reliably exposed** in this `0x02/0x81`
+push over BLE — the one byte that seemed to track it (offset 24) turned out to oscillate `0x21/0x22/0x23`
+on its own (an AE/metering field), uncorrelated with commands. Use **fps (byte 14)** as the only
+trustworthy video-mode indicator over BLE.
 
 ## 5. Writing — auth solved; resolution lives on Wi-Fi
 
@@ -125,6 +133,13 @@ every value identically and applies none is a transport-level ack, not a setter.
 `set_camera_video_format` (`0x18`) is acknowledged but **not routed to the video pipeline** on the
 Pocket 4. See `exploration/sweep.py`, `exploration/test8.py`, `exploration/probe_read.py`.
 (`0x18` is also not a getter: a GET returns a 1-byte status, never the struct.)
+
+**Re-confirmed with the reliable fps detector (`exploration/retest.py`).** The first sweep watched
+byte 13, which we now know is the *preview* code (doesn't move). Re-run watching **byte 14 (fps)** —
+which demonstrably changes when you switch fps in the menu — across ~80 `0x18` variants (res and fps
+as `u32`): **byte 14 never moved**. So `0x18` really is inert, not merely watched on the wrong byte.
+This also means **video control is not on the BLE DUMLv1 path at all** — it lives in the modern
+`DjiValue` path (`0x02/0xde`), most likely over the Wi-Fi TCP channel (`7001`).
 
 **The real wire format, decompiled from `libdjibase.so`:**
 
