@@ -331,11 +331,12 @@ class Pocket4:
         vals[GIMBAL_AXIS["roll"]] = int(roll * 10)
         vals[GIMBAL_AXIS["pitch"]] = int(pitch * 10)
         pl = struct.pack("<hhh", *vals) + bytes([0x81, 0x80])
-        return self.send(0x04, 0x0C, pl, rcv=GIMBAL, wait=0.1)
+        # fire-and-forget: no esperamos respuesta (latencia baja para movimiento fluido)
+        return self.send(0x04, 0x0C, pl, rcv=GIMBAL, wait=0.0)
 
     def gimbal_stop(self):
         return self.send(
-            0x04, 0x0C, b"\x00\x00\x00\x00\x00\x00\x81\x00", rcv=GIMBAL, wait=0.1
+            0x04, 0x0C, b"\x00\x00\x00\x00\x00\x00\x81\x00", rcv=GIMBAL, wait=0.02
         )
 
     def gimbal_move(self, axis, deg_s, duration):

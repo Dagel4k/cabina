@@ -4,100 +4,108 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Osmo Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <div id="toast" class="toast"></div>
+
   <header class="topbar">
-    <div class="brand">Osmo&nbsp;Studio</div>
-    <div class="topstate">
-      <span id="link-dot" class="dot" title="enlace"></span>
-      <span id="mode-label" class="mode-label">—</span>
-      <span id="rec-badge" class="rec-badge off">● REC</span>
+    <div class="brand"><span class="logo">◉</span> Osmo <span class="brand-dim">Studio</span></div>
+    <div class="statusstrip">
+      <div class="stat"><span id="link-dot" class="dot"></span><span id="link-text" class="stat-sub">—</span></div>
+      <div class="stat"><span class="stat-label">MODO</span><span id="mode-label" class="stat-val">—</span></div>
+      <div class="stat rec-stat">
+        <span id="rec-badge" class="rec-badge">● REC</span>
+        <span id="rec-note" class="rec-note"></span>
+      </div>
     </div>
   </header>
 
   <div id="overlay" class="overlay hidden">
     <div class="overlay-card">
+      <div class="overlay-ico">⚠</div>
       <h2>Cámara no alcanzable</h2>
-      <p id="overlay-reason"></p>
+      <p id="overlay-reason" class="muted"></p>
       <p class="hint">Conecta la Osmo Pocket 4 por USB-C y enciéndela. En Windows,
         asigna el driver <b>WinUSB</b> a “BULK Interface (Interface 4)” con
         <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.</p>
-      <button id="retry">Reintentar</button>
+      <button id="retry" class="primary">Reintentar</button>
     </div>
   </div>
 
-  <main class="grid">
-    <section class="card">
-      <h3>Modo</h3>
-      <div class="row" id="modes">
-        <button data-mode="video">Video</button>
-        <button data-mode="photo">Foto</button>
-        <button data-mode="slowmo">Slow&nbsp;Mo</button>
-        <button data-mode="timelapse">Timelapse</button>
+  <main class="stage">
+    <!-- fila de acción principal -->
+    <section class="hero">
+      <div class="hero-modes" id="modes">
+        <button data-mode="video" class="chip">Video</button>
+        <button data-mode="photo" class="chip">Foto</button>
+        <button data-mode="slowmo" class="chip">Slow&nbsp;Mo</button>
+        <button data-mode="timelapse" class="chip">Timelapse</button>
       </div>
-      <div class="row grabar">
-        <button id="rec" class="rec">● REC</button>
-        <button id="stop" class="stop">■ STOP</button>
-        <button id="photo" class="photo">◉ Foto</button>
+      <div class="hero-actions">
+        <button id="rec" class="btn-rec">● REC</button>
+        <button id="stop" class="btn-stop">■ STOP</button>
+        <button id="photo" class="btn-photo">◉ Foto</button>
       </div>
     </section>
 
-    <section class="card">
-      <h3>Video</h3>
-      <label>Resolución
-        <select id="res">
-          <option value="4k">4K (horizontal)</option>
-          <option value="1080">1080p (horizontal)</option>
-          <option value="3k_vert">3K vertical</option>
-        </select>
-      </label>
-      <label>FPS
-        <select id="fps"><option>24</option><option>30</option><option>60</option></select>
-      </label>
-      <button id="apply-video">Aplicar</button>
-    </section>
+    <div class="cards">
+      <section class="card">
+        <h3>Video</h3>
+        <div class="field"><label>Resolución</label>
+          <select id="res">
+            <option value="4k">4K · horizontal</option>
+            <option value="1080">1080p · horizontal</option>
+            <option value="3k_vert">3K · vertical</option>
+          </select></div>
+        <div class="field"><label>Cuadros/s</label>
+          <select id="fps"><option>24</option><option>30</option><option>60</option></select></div>
+        <button id="apply-video" class="wide">Aplicar</button>
+        <p class="hint">El modo vertical/horizontal depende de cómo sostienes la cámara.</p>
+      </section>
 
-    <section class="card">
-      <h3>Exposición <span class="tag">fijado desde PC</span></h3>
-      <label>Modo
-        <select id="expmode"><option value="manual">Manual</option><option value="auto">Auto</option></select>
-      </label>
-      <label>ISO <select id="iso"></select></label>
-      <label>Obturador <select id="shutter"></select></label>
-      <label>EV <input id="ev" type="number" min="-3" max="3" step="0.33" value="0" /></label>
-      <label>WB (K)
-        <input id="wb" type="number" min="2000" max="10000" step="100" value="5600" />
-        <button id="wb-auto" class="mini">Auto</button>
-      </label>
-      <button id="apply-exp">Aplicar exposición</button>
-    </section>
+      <section class="card">
+        <h3>Exposición <span class="tag">valores desde PC</span></h3>
+        <div class="field"><label>Modo</label>
+          <select id="expmode"><option value="manual">Manual</option><option value="auto">Auto</option></select></div>
+        <div class="field"><label>ISO</label><select id="iso"></select></div>
+        <div class="field"><label>Obturador</label><select id="shutter"></select></div>
+        <div class="field"><label>EV</label>
+          <input id="ev" type="number" min="-3" max="3" step="0.33" value="0" /></div>
+        <div class="field"><label>WB (K)</label>
+          <span class="wb"><input id="wb" type="number" min="2000" max="10000" step="100" value="5600" />
+          <button id="wb-auto" class="mini">Auto</button></span></div>
+        <button id="apply-exp" class="wide">Aplicar exposición</button>
+      </section>
 
-    <section class="card">
-      <h3>Gimbal</h3>
-      <div class="pad">
-        <button class="g up"    data-axis="pitch" data-dir="1">▲</button>
-        <button class="g left"  data-axis="yaw"   data-dir="-1">◀</button>
-        <button class="g center" id="g-center">⊙</button>
-        <button class="g right" data-axis="yaw"   data-dir="1">▶</button>
-        <button class="g down"  data-axis="pitch" data-dir="-1">▼</button>
-      </div>
-      <div class="row">
-        <button class="g roll" data-axis="roll" data-dir="-1">⟲ roll</button>
-        <button class="g roll" data-axis="roll" data-dir="1">roll ⟳</button>
-      </div>
-      <label>Velocidad <input id="g-speed" type="range" min="10" max="120" value="40" /></label>
-      <p class="hint">Mantén presionado o usa las flechas del teclado.</p>
-    </section>
+      <section class="card gimbal-card">
+        <h3>Gimbal</h3>
+        <div class="pad">
+          <button class="g up"    data-axis="pitch" data-dir="1">▲</button>
+          <button class="g left"  data-axis="yaw"   data-dir="-1">◀</button>
+          <button class="g center" id="g-center">⊙</button>
+          <button class="g right" data-axis="yaw"   data-dir="1">▶</button>
+          <button class="g down"  data-axis="pitch" data-dir="-1">▼</button>
+        </div>
+        <div class="roll-row">
+          <button class="g roll" data-axis="roll" data-dir="-1">⟲</button>
+          <input id="g-speed" type="range" min="10" max="120" value="45" />
+          <button class="g roll" data-axis="roll" data-dir="1">⟳</button>
+        </div>
+        <p class="hint">Mantén presionado, o usa las flechas del teclado.</p>
+      </section>
 
-    <section class="card">
-      <h3>Presets</h3>
-      <div class="row">
-        <input id="preset-name" placeholder="nombre del look" />
-        <button id="preset-save">Guardar actual</button>
-      </div>
-      <ul id="preset-list" class="presets"></ul>
-    </section>
+      <section class="card">
+        <h3>Presets</h3>
+        <div class="preset-new">
+          <input id="preset-name" placeholder="nombre del look…" />
+          <button id="preset-save" class="primary">Guardar</button>
+        </div>
+        <p class="hint">Guarda los ajustes actuales del panel como un look.</p>
+        <ul id="preset-list" class="presets"></ul>
+      </section>
+    </div>
   </main>
 
   <script src="/static/app.js"></script>

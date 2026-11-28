@@ -40,3 +40,22 @@ def test_command_after_disconnect_reports_not_reachable():
     r = svc.do("set_iso", 400)
     assert r["ok"] is False
     assert r["reason"] == "no_camera"
+
+
+def test_do_interprets_rejection_json_safe(fake_camera, fake_factory):
+    fake_camera.set_iso = lambda iso: b"\xee"  # la cámara rechaza (0xee, no UTF-8)
+    svc = CameraService(factory=fake_factory)
+    r = svc.do("set_iso", 400)
+    assert r["accepted"] is False
+    assert r["resp"] == "ee"  # string, nunca bytes crudos (evita el 500)
+
+
+def test_record_unknown_on_toggle_failure(fake_camera, fake_factory):
+    def boom():
+        raise RuntimeError("usb desconectado")
+
+    fake_camera.record_toggle = boom
+    svc = CameraService(factory=fake_factory)
+    svc._recording = "on"
+    st = svc.record_stop()
+    assert st["recording"]["state"] == "unknown"

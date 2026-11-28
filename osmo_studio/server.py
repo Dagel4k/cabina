@@ -10,6 +10,7 @@ import os
 from fastapi import FastAPI, Body, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from .camera_service import CameraService
 from .presets import PresetStore, apply_preset
@@ -91,30 +92,41 @@ def create_app(service=None, store=None):
     @app.websocket("/ws/gimbal")
     async def ws_gimbal(ws: WebSocket):
         await ws.accept()
+        stopped = True
         try:
             while True:
                 try:
                     msg = await asyncio.wait_for(ws.receive_json(), timeout=0.5)
                 except asyncio.TimeoutError:
-                    service.do("gimbal_stop")  # dead-man: sin órdenes, frena
+                    if not stopped:  # dead-man: sin órdenes, frena (una vez)
+                        await run_in_threadpool(service.do, "gimbal_stop")
+                        stopped = True
                     continue
-                service.do(
-                    "gimbal_speed",
-                    yaw=msg.get("yaw", 0),
-                    roll=msg.get("roll", 0),
-                    pitch=msg.get("pitch", 0),
-                )
-        except (WebSocketDisconnect, Exception):
-            service.do("gimbal_stop")  # al cerrar el socket, frena
+                y, r, p = msg.get("yaw", 0), msg.get("roll", 0), msg.get("pitch", 0)
+                if y == 0 and r == 0 and p == 0:
+                    await run_in_threadpool(service.do, "gimbal_stop")
+                    stopped = True
+                else:
+                    await run_in_threadpool(
+                        service.do, "gimbal_speed", yaw=y, roll=r, pitch=p
+                    )
+                    stopped = False
+        except WebSocketDisconnect:
+            await run_in_threadpool(service.do, "gimbal_stop")
+        except Exception:
+            await run_in_threadpool(service.do, "gimbal_stop")
 
     @app.websocket("/ws/state")
     async def ws_state(ws: WebSocket):
         await ws.accept()
         try:
             while True:
-                await ws.send_json(service.status())
+                st = await run_in_threadpool(service.status)
+                await ws.send_json(st)
                 await asyncio.sleep(0.5)
-        except (WebSocketDisconnect, Exception):
+        except WebSocketDisconnect:
+            return
+        except Exception:
             return
 
     @app.get("/")

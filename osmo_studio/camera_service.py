@@ -42,37 +42,61 @@ class CameraService:
     def connect(self):
         with self._lock:
             self._cam = None
+            self._recording = "unknown"  # tras (re)conectar no sabemos el estado real
             self._ensure()
             return self.status()
 
+    @staticmethod
+    def _interpret(resp):
+        """Normaliza la respuesta de la cámara a (accepted, resp_hex) JSON-safe.
+        b'\\x00' o None = aceptado/aplicado; b'\\xee'/otros = rechazado."""
+        raw = resp[-1] if isinstance(resp, tuple) else resp
+        if raw is None:
+            return True, None  # sin respuesta suele ser "aplicado" (cambios de modo)
+        if isinstance(raw, (bytes, bytearray)):
+            return bytes(raw) == b"\x00", bytes(raw).hex()
+        return True, str(raw)
+
     def do(self, action, *args, **kw):
-        """Ejecuta un método de la cámara bajo el lock. Devuelve {ok, resp|reason}."""
+        """Ejecuta un método de la cámara bajo el lock. Devuelve {ok, accepted, resp}."""
         with self._lock:
             cam = self._ensure()
             if cam is None:
-                return {"ok": False, "reason": self.reason or "no_camera"}
+                return {
+                    "ok": False,
+                    "accepted": False,
+                    "reason": self.reason or "no_camera",
+                }
             try:
                 resp = getattr(cam, action)(*args, **kw)
-                return {"ok": True, "resp": resp}
+                accepted, rhex = self._interpret(resp)
+                return {"ok": True, "accepted": accepted, "resp": rhex}
             except Exception as e:  # desconexión a mitad de sesión
                 self._cam = None
                 self.reachable = False
                 self.reason = "no_camera"
-                return {"ok": False, "reason": "no_camera", "error": str(e)}
+                self._recording = "unknown"
+                return {
+                    "ok": False,
+                    "accepted": False,
+                    "reason": "no_camera",
+                    "error": str(e),
+                }
 
     # ---- grabación (estado inferido; el comando real es un toggle) ----
     def record_start(self):
         with self._lock:
-            if self._recording in ("off", "unknown"):
-                self.do("record_toggle")
-            self._recording = "on"
+            if self._recording != "on":
+                r = self.do("record_toggle")
+                self._recording = "on" if r.get("ok") else "unknown"
             return self.status()
 
     def record_stop(self):
         with self._lock:
+            # Toggle ciego: manda stop si creemos que graba o si no estamos seguros.
             if self._recording in ("on", "unknown"):
-                self.do("record_toggle")
-            self._recording = "off"
+                r = self.do("record_toggle")
+                self._recording = "off" if r.get("ok") else "unknown"
             return self.status()
 
     # ---- lector de telemetría en segundo plano (link-alive) ----
