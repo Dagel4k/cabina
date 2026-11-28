@@ -60,6 +60,21 @@ class CameraService:
                 self.reason = "no_camera"
                 return {"ok": False, "reason": "no_camera", "error": str(e)}
 
+    # ---- grabación (estado inferido; el comando real es un toggle) ----
+    def record_start(self):
+        with self._lock:
+            if self._recording in ("off", "unknown"):
+                self.do("record_toggle")
+            self._recording = "on"
+            return self.status()
+
+    def record_stop(self):
+        with self._lock:
+            if self._recording in ("on", "unknown"):
+                self.do("record_toggle")
+            self._recording = "off"
+            return self.status()
+
     # ---- estado ----
     def status(self):
         with self._lock:
