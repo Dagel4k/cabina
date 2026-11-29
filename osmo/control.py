@@ -341,7 +341,9 @@ class Pocket4:
         """Fija velocidad instantánea del gimbal (grados/s). Hay que refrescarlo
         periódicamente y mandar 0 para frenar."""
         vals = [0, 0, 0]
-        vals[GIMBAL_AXIS["yaw"]] = int(yaw * 10)
+        # yaw invertido: en el protocolo, positivo gira a la izquierda (confirmado en
+        # hardware). Lo negamos para que yaw>0 = derecha en botones, flechas y CLI.
+        vals[GIMBAL_AXIS["yaw"]] = int(-yaw * 10)
         vals[GIMBAL_AXIS["roll"]] = int(roll * 10)
         vals[GIMBAL_AXIS["pitch"]] = int(pitch * 10)
         pl = struct.pack("<hhh", *vals) + bytes([0x81, 0x80])
