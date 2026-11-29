@@ -24,3 +24,8 @@ reports/
 
 # scripts de ingeniería inversa (scratch con rutas locales / datos personales): no públicos
 exploration/
+
+# salida de PyInstaller / instalador (binarios: se publican como Release, no en el repo)
+build/
+dist/
+installer/Output/

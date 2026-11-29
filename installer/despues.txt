@@ -1,0 +1,22 @@
+﻿¡Listo! Cabina quedó instalada.
+
+ANTES DE LA PRIMERA VEZ (solo una vez, en Windows)
+Windows necesita un "driver" para hablar con la cámara por el cable:
+
+1. Conecta tu Osmo Pocket 4 por USB-C y enciéndela.
+2. Descarga Zadig desde https://zadig.akeo.ie y ábrelo.
+3. En el menú "Options", marca "List All Devices".
+4. En la lista elige "BULK Interface (Interface 4)".
+5. A la derecha deja "WinUSB" y presiona "Install Driver" (o "Replace Driver").
+
+Eso es todo. No se repite.
+
+CADA VEZ QUE LA USES
+- Abre "Cabina" desde el menú Inicio o el Escritorio.
+- Se abre una ventana negra (déjala abierta) y tu navegador con la consola.
+- Para salir, cierra esa ventana negra.
+
+TIP: en el menú de la cámara pon "Apagado automático" en "Nunca",
+para que no se apague mientras la controlas desde la PC.
+
+Guía con capturas: https://cabina.daniel-pereda.dev/es/#instalacion
