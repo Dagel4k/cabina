@@ -4,6 +4,7 @@ libusb-package>=1.0
 pyelftools>=0.31
 fastapi>=0.110
 uvicorn>=0.27
+websockets>=12          # uvicorn necesita esto para los WebSocket (gimbal + estado en vivo)
 
 # dev / tests
 pytest>=8.0
