@@ -71,6 +71,11 @@ def create_app(service=None, store=None, shots=None):
     def photo():
         return service.do("take_photo")
 
+    @app.post("/api/gimbal/center")
+    def gimbal_center():
+        """Regresa el gimbal al centro, parejo (botón ● del pad)."""
+        return service.do("recenter")
+
     @app.get("/api/presets")
     def list_presets():
         return {"presets": store.list()}

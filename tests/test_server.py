@@ -18,6 +18,13 @@ def client(fake_camera, fake_factory, tmp_path):
     return TestClient(app), fake_camera
 
 
+def test_gimbal_center_endpoint_recenters(client):
+    c, fake = client
+    r = c.post("/api/gimbal/center")
+    assert r.status_code == 200
+    assert ("recenter", ()) in fake.calls
+
+
 def test_status_endpoint(client):
     c, _ = client
     r = c.get("/api/status")

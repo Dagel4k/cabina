@@ -222,6 +222,10 @@ function wireGimbal() {
     const a = b.dataset.axis, d = +b.dataset.dir;
     b.addEventListener("pointerdown", (e) => { e.preventDefault(); startG(a, d, b); });
   });
+  // ● = regresar al centro y dejar parejo
+  $("#g-center").addEventListener("click", async () => {
+    flag(await post("/api/gimbal/center"), "Gimbal parejo", "No se pudo nivelar");
+  });
   window.addEventListener("pointerup", stopG);
   window.addEventListener("pointercancel", stopG);
   const km = { ArrowUp:["pitch",1], ArrowDown:["pitch",-1], ArrowLeft:["yaw",-1], ArrowRight:["yaw",1] };

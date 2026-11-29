@@ -350,6 +350,12 @@ class Pocket4:
         # fire-and-forget: no esperamos respuesta (latencia baja para movimiento fluido)
         return self.send(0x04, 0x0C, pl, rcv=GIMBAL, wait=0.0)
 
+    def recenter(self):
+        """Regresa el gimbal al centro y lo deja parejo (horizontal).
+        0x04/0x4c [0x01] = set_work_mode_and_return_center. CONFIRMADO en hardware
+        (2026-11-28): queda parejo según la calibración de horizonte de la cámara."""
+        return self.send(0x04, 0x4C, b"\x01", rcv=GIMBAL, wait=0.2)
+
     def gimbal_stop(self):
         return self.send(
             0x04, 0x0C, b"\x00\x00\x00\x00\x00\x00\x81\x00", rcv=GIMBAL, wait=0.02
