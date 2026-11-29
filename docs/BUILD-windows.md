@@ -33,6 +33,19 @@ Zadig (`installer\despues.txt`).
 
 Los `.iss` y `.txt` deben quedar en UTF-8 **con BOM** para que Inno Setup lea los acentos.
 
+Verificado (2026-11-28): `Cabina-Setup-0.1.0.exe` (15 MB) instala en silencio
+(`/VERYSILENT`) a `%LOCALAPPDATA%\Programs\Cabina`, crea en Inicio "Cabina", "Cómo conectar
+la cámara" y "Desinstalar Cabina"; abierto desde el acceso directo de Inicio, conecta USB + BLE
+con la Pocket 4 real y los dos WebSockets funcionan.
+
+## Distribución y la landing (para el sistema de portafolios)
+
+- El instalador **no va en el repo** (`installer/Output/` está ignorado). Opciones: GitHub
+  Release (requiere repo público) o alojar el archivo aparte. Decisión de Daniel.
+- Cuando haya enlace de descarga, la landing debe cambiar en los dos idiomas: hoy dice que
+  "se instala con Python"; pasa a "descarga e instala `Cabina-Setup.exe`", con el aviso de
+  SmartScreen (primera vez: Más información → Ejecutar de todas formas) y el paso de Zadig.
+
 ## Pendiente / límites
 
 - **Sin firma de código:** Windows SmartScreen mostrará "Windows protegió tu PC" la primera vez
