@@ -3,8 +3,8 @@
 import sys, os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from osmo_studio.presets import PresetStore, apply_preset
-from osmo_studio.camera_service import CameraService
+from cabina.presets import PresetStore, apply_preset
+from cabina.camera_service import CameraService
 
 
 def test_save_list_get_roundtrip(tmp_path):

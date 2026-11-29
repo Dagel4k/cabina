@@ -5,9 +5,9 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 from fastapi.testclient import TestClient
-from osmo_studio.server import create_app
-from osmo_studio.camera_service import CameraService
-from osmo_studio.presets import PresetStore
+from cabina.server import create_app
+from cabina.camera_service import CameraService
+from cabina.presets import PresetStore
 
 
 @pytest.fixture
@@ -77,4 +77,4 @@ def test_index_served(client):
     c, _ = client
     r = c.get("/")
     assert r.status_code == 200
-    assert "Osmo Studio" in r.text
+    assert "Cabina" in r.text

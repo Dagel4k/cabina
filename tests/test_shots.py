@@ -6,10 +6,10 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 from fastapi.testclient import TestClient
-from osmo_studio.shots import ShotStore
-from osmo_studio.server import create_app
-from osmo_studio.camera_service import CameraService
-from osmo_studio.presets import PresetStore
+from cabina.shots import ShotStore
+from cabina.server import create_app
+from cabina.camera_service import CameraService
+from cabina.presets import PresetStore
 
 
 def test_add_and_list(tmp_path):

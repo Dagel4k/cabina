@@ -9,7 +9,19 @@ iso, shutter, wb. Al aplicar se respeta el orden de dependencias:
 import json
 import os
 
-DEFAULT_PATH = os.path.join(os.path.expanduser("~"), ".osmo-studio", "presets.json")
+
+def data_dir():
+    """Carpeta de datos (~/.cabina). Si solo existe la de antes del cambio de nombre
+    (~/.osmo-studio), se sigue usando esa para no perder presets ni planos."""
+    home = os.path.expanduser("~")
+    nueva = os.path.join(home, ".cabina")
+    vieja = os.path.join(home, ".osmo-studio")
+    if os.path.isdir(vieja) and not os.path.isdir(nueva):
+        return vieja
+    return nueva
+
+
+DEFAULT_PATH = os.path.join(data_dir(), "presets.json")
 
 
 class PresetStore:

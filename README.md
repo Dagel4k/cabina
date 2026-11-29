@@ -1,14 +1,17 @@
-# osmo-control + Osmo Studio
+# Cabina
 
-Control your **DJI Osmo Pocket 4** from a PC — no DJI Mimo app, no phone, no account — by speaking
-DJI's internal **DUML** protocol directly: **USB-C** to *control* the camera and **BLE** to *read its
-real state live*. Includes **Osmo Studio**, a local web console that mirrors the camera and drives
-everything from the browser.
+**Control your DJI Osmo Pocket 4 from a PC** — no DJI Mimo app, no phone, no account. Cabina is a local
+web console that speaks DJI's internal **DUML** protocol directly: **USB-C** to *control* the camera and
+**BLE** to *read its real state live*. Under it sits `osmo`, a small Python library + CLI for the same
+protocol.
+
+Website and step-by-step install guide: **[cabina.daniel-pereda.dev](https://cabina.daniel-pereda.dev)**
+(English and Spanish).
 
 Built for a **fixed studio setup**: plug the camera into the computer and drive it precisely and
 repeatably — the kind of control, and the live read-back, the phone app doesn't give you.
 
-![Osmo Studio — local control console with a live mirror of the camera state](docs/img/osmo-studio.jpg)
+![Cabina — local control console with a live mirror of the camera state](docs/img/cabina.jpg)
 
 > **Status:** control + **live state mirror** confirmed on real hardware (video modes, frame rates,
 > exposure, gimbal, recording). Personal interoperability research on hardware I own. See
@@ -17,15 +20,15 @@ repeatably — the kind of control, and the live read-back, the phone app doesn'
 ## Why
 
 The phone app is the only way DJI gives you to change most settings, and it shows you nothing on a
-computer. osmo-control turns the camera into something you drive from the PC — and **Osmo Studio shows
+computer. osmo-control turns the camera into something you drive from the PC — and **Cabina shows
 the camera's *actual* state live**, so when you change something it's reflected, read from the camera,
 not guessed.
 
-## Osmo Studio (the console)
+## Cabina (the console)
 
 ```bash
 pip install -r requirements.txt
-python -m osmo_studio            # opens http://127.0.0.1:8765 in your browser
+python -m cabina            # opens http://127.0.0.1:8765 in your browser
 ```
 
 What it gives you:
@@ -72,7 +75,7 @@ with Pocket4() as cam:
 
 DJI settings are **not** applied over the BLE control endpoint (it only acknowledges). They travel as
 DUML over the camera's **USB-C vendor BULK interface 4** (host address `0x2a`). BLE, meanwhile, *does*
-push the camera's live state. Osmo Studio uses both at once — **BLE reads, USB writes** — and they
+push the camera's live state. Cabina uses both at once — **BLE reads, USB writes** — and they
 coexist on the Pocket 4 (verified).
 
 - **Video mode:** `cmd_set 0x02 / cmd_id 0x18`, body `[res, fps, s2, s3, s4]`; `0x00` = applied,
@@ -100,7 +103,7 @@ would require modifying signed firmware — out of scope. Details in [docs/STATU
 - `osmo/duml.py` — the protocol: CRC, frame build/parse, address + code tables.
 - `osmo/ble_reader.py` — background BLE reader (live state push).
 - `osmo/ble_decode.py` — pure decoders for the state payloads.
-- `osmo_studio/` — the local web console (FastAPI + vanilla HTML/CSS/JS): `camera_service.py`
+- `cabina/` — the local web console (FastAPI + vanilla HTML/CSS/JS): `camera_service.py`
   (owns USB + BLE), `server.py` (REST + WebSockets), `presets.py`, `shots.py`, `static/`.
 - `tools/` — BLE telemetry tools (scan, listen, capture, log parser).
 - `docs/` — `PROTOCOL.md`, `CONTROL.md`, `STATUS.md`, `DUML_COMMANDS.md` (320-command table).
@@ -119,7 +122,7 @@ python -m pytest            # runs against a FakeCamera — no hardware needed
 - [x] Control video resolution + fps from the PC (confirmed, 4 resolutions mapped on screen).
 - [x] Start/stop recording and gimbal control (confirmed).
 - [x] Validate exposure (ISO / shutter / EV / WB / mode) and decode the live state offsets.
-- [x] **Two-way UI** — Osmo Studio mirrors the camera live (BLE read + USB write).
+- [x] **Two-way UI** — Cabina mirrors the camera live (BLE read + USB write).
 - [x] Presets, shot-list, keyboard shortcuts.
 - [ ] Framing memories — save/return a gimbal position (absolute-angle command exists; needs gimbal
       attitude decode).
@@ -135,7 +138,7 @@ No code or firmware from DJI is included.
 
 ## Disclaimer
 
-For interoperability and research on a device I own. Not affiliated with DJI. Changing how your camera
+For interoperability and research on a device I own. Not affiliated with DJI; DJI, Osmo and Osmo Pocket are trademarks of SZ DJI Technology Co., Ltd. Changing how your camera
 behaves may void its warranty and could, in principle, destabilize it — use at your own risk. No DJI
 firmware, keys, or copyrighted material are distributed here.
 

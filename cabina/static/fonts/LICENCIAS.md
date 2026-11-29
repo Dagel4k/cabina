@@ -1,4 +1,4 @@
-# Fuentes de Osmo Studio
+# Fuentes de Cabina
 
 Las mismas del sitio daniel-pereda.dev, servidas desde aquí para que la consola funcione sin internet.
 

@@ -44,6 +44,9 @@ a { color: var(--azul); text-underline-offset: 3px; }
 .menu { display: flex; gap: 4px; margin-left: auto; }
 .menu a { padding: 8px 14px; border-radius: 999px; color: var(--tinta); text-decoration: none; font-size: 15px; font-weight: 500; }
 .menu a:hover { background: var(--crema-2); }
+.idioma { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid var(--linea); border-radius: 999px;
+  color: var(--tinta); text-decoration: none; font-size: 14px; font-weight: 600; }
+.idioma:hover { border-color: var(--tinta); }
 
 /* ---------- botones (relleno que sube, como en la portada) ---------- */
 .boton { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
@@ -165,6 +168,9 @@ a { color: var(--azul); text-underline-offset: 3px; }
   .encabezado { padding-left: 18px; }
   .menu { display: none; }
   .marca { margin-right: auto; font-size: 22px; }
+  .encabezado { gap: 8px; }
+  .idioma { padding: 8px 12px; }
+  .boton-chico { padding: 10px 16px; }
   .inicio { padding-top: 32px; }
   .inicio h1 { font-size: clamp(46px, 14.5vw, 64px); }
   .inicio-desc { font-size: 17px; }

@@ -1,6 +1,6 @@
-"""Arranca Osmo Studio: servidor local + abre el navegador.
+"""Arranca Cabina: servidor local + abre el navegador.
 
-Uso:  python -m osmo_studio   [--host 127.0.0.1] [--port 8765] [--no-browser]
+Uso:  python -m cabina   [--host 127.0.0.1] [--port 8765] [--no-browser]
 """
 
 import argparse
@@ -15,7 +15,7 @@ from .server import create_app
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Osmo Studio")
+    ap = argparse.ArgumentParser(description="Cabina")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
@@ -30,7 +30,7 @@ def main():
     url = f"http://{a.host}:{a.port}"
     if not a.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
-    print(f"Osmo Studio en {url}  (Ctrl+C para salir)")
+    print(f"Cabina en {url}  (Ctrl+C para salir)")
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 

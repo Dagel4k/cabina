@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cabina: controla tu DJI Osmo Pocket 4 desde la PC</title>
+  <meta name="description" content="Herramienta gratis para cambiar resolución, exposición y gimbal de tu Osmo Pocket 4 desde la PC y grabar sin tocar la cámara. Con guía de instalación paso a paso." />
+  <link rel="canonical" href="https://cabina.daniel-pereda.dev/es/" />
+  <link rel="alternate" hreflang="es" href="https://cabina.daniel-pereda.dev/es/" />
+  <link rel="alternate" hreflang="en" href="https://cabina.daniel-pereda.dev/" />
+  <link rel="alternate" hreflang="x-default" href="https://cabina.daniel-pereda.dev/" />
+  <meta name="theme-color" content="#f5f3ed" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:site_name" content="Cabina" />
+  <meta property="og:url" content="https://cabina.daniel-pereda.dev/es/" />
+  <meta property="og:title" content="Cabina: controla tu DJI Osmo Pocket 4 desde la PC" />
+  <meta property="og:description" content="Cambia resolución, exposición y gimbal desde el navegador y graba sin tocar la cámara. Gratis y de código abierto." />
+  <meta property="og:image" content="https://cabina.daniel-pereda.dev/img/og-es.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="../fonts/archivo-condensada-850.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../estilo.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://cabina.daniel-pereda.dev/#app",
+    "name": "Cabina",
+    "url": "https://cabina.daniel-pereda.dev/es/",
+    "description": "Consola local para controlar una DJI Osmo Pocket 4 desde la PC: resolución, cuadros por segundo, exposición, gimbal, grabación, presets y lista de tomas, con el estado real de la cámara en vivo.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "inLanguage": "es",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "screenshot": "https://cabina.daniel-pereda.dev/img/consola.jpg",
+    "author": { "@type": "Person", "@id": "https://daniel-pereda.dev/#person", "name": "Daniel Pereda", "url": "https://daniel-pereda.dev/" }
+  }
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <a class="marca" href="/es/" aria-label="Cabina, inicio"><span class="marca-logo" aria-hidden="true"></span>Cabina</a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#que-hace">Qué hace</a>
+      <a href="#instalacion">Instalación</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="idioma" href="/" hreflang="en" lang="en">English</a>
+    <a class="boton boton-chico" href="https://github.com/Dagel4k/cabina" data-repo>Descargar <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="contenido">
+    <section class="inicio" aria-labelledby="titulo">
+      <div class="inicio-texto">
+        <p class="eyebrow">Gratis · Código abierto · Windows</p>
+        <h1 id="titulo"><span class="linea"><span>Controla tu</span></span> <span class="linea"><span>Osmo Pocket 4</span></span> <span class="linea linea-azul"><span>desde la PC</span></span></h1>
+        <p class="inicio-desc">Cambia resolución, exposición y gimbal desde el navegador, y graba sin tocar la cámara. Ves lo que la cámara tiene puesto, leído de ella misma.</p>
+        <div class="botones">
+          <a class="boton boton-azul" href="https://github.com/Dagel4k/cabina" data-repo>Descargar en GitHub <span aria-hidden="true">↗</span></a>
+          <a class="boton boton-linea" href="#instalacion">Ver cómo se instala <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="inicio-nota">Para Windows 10 y 11. Proyecto independiente, no es de DJI.</p>
+      </div>
+      <figure class="inicio-visual">
+        <img src="../img/consola.jpg" width="2560" height="1520" alt="Cabina abierta en el navegador: arriba, en un panel oscuro, la resolución, los cuadros por segundo, el ISO, el obturador y el balance de blancos que tiene la cámara; a la derecha, los botones de modo, Grabar y Parar." fetchpriority="high" />
+        <figcaption class="nota nota-visor" aria-hidden="true">esto lo lee de la cámara
+          <svg width="56" height="48" viewBox="0 0 56 48" fill="none"><path d="M48 4C44 22 30 36 10 42M10 42l5-10M10 42l11 1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="cinta" aria-hidden="true">
+      <svg viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false">
+        <path id="cinta-curva" class="cinta-fondo" d="M-120 210 C 260 20, 620 300, 980 130 S 1500 30, 1620 120" />
+        <text dy="22"><textPath href="#cinta-curva" startOffset="-50%">Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar · Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar · Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar · Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar ·<animate attributeName="startOffset" from="-50%" to="0%" dur="40s" repeatCount="indefinite" /></textPath></text>
+      </svg>
+    </div>
+
+    <section class="seccion" id="que-hace" aria-labelledby="que-hace-titulo">
+      <p class="eyebrow">Qué hace</p>
+      <h2 id="que-hace-titulo">Lo que puedes hacer <span>desde la PC</span></h2>
+      <div class="rejilla">
+        <article>
+          <span class="numero">01</span>
+          <h3>Ver lo que tiene puesto</h3>
+          <p>Resolución, cuadros, ISO, obturador, EV y balance de blancos, leídos de la cámara por Bluetooth. Si cambias algo en la cámara, también lo ves en la PC.</p>
+        </article>
+        <article>
+          <span class="numero">02</span>
+          <h3>Formato de video</h3>
+          <p>4K y 1080 horizontales, 3K y 1080 verticales, a 24, 25, 30, 48, 50 o 60 cuadros por segundo. La cámara solo acepta lo que su propio menú permite.</p>
+        </article>
+        <article>
+          <span class="numero">03</span>
+          <h3>Exposición</h3>
+          <p>Manual, con ISO y obturador, o automática con corrección de EV. El balance de blancos va en grados Kelvin o en automático.</p>
+        </article>
+        <article>
+          <span class="numero">04</span>
+          <h3>Gimbal</h3>
+          <p>Gira, inclina y rota la cámara con el mouse o con las flechas del teclado. Al soltar, se detiene, y la velocidad la eliges tú.</p>
+        </article>
+        <article>
+          <span class="numero">05</span>
+          <h3>Grabar y tomar fotos</h3>
+          <p>Botones grandes y atajos de teclado: R empieza a grabar, Espacio para y P toma una foto. También cambia entre video, foto, cámara lenta y timelapse.</p>
+        </article>
+        <article>
+          <span class="numero">06</span>
+          <h3>Presets y lista de tomas</h3>
+          <p>Guarda un look con nombre y vuelve a ponerlo de un clic. Arma la lista de tomas de tu rodaje, cada una con sus ajustes, y márcalas conforme las grabas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="seccion seccion-set" aria-labelledby="set-titulo">
+      <div>
+        <p class="eyebrow">Para quién</p>
+        <h2 id="set-titulo">Para cuando la cámara <span>ya está montada</span></h2>
+      </div>
+      <div class="set-texto">
+        <p>Si grabas clases, un podcast, reseñas o transmisiones con la Pocket 4 fija en el escritorio, cada ajuste te obliga a estirarte hasta su pantallita o a sacar el celular. Con Cabina conectas la cámara a la PC por USB-C y la manejas desde el teclado que ya tienes enfrente.</p>
+        <p>Antes de una toma ves en grande cómo está configurada, y si guardaste un preset, el mismo look vuelve igual al día siguiente.</p>
+      </div>
+    </section>
+
+    <section class="seccion seccion-limites" aria-labelledby="limites-titulo">
+      <p class="eyebrow">Antes de descargarla</p>
+      <h2 id="limites-titulo">Lo que todavía <span>no hace</span></h2>
+      <ul class="limites">
+        <li><b>No muestra la imagen.</b> Es un panel de control: el encuadre lo sigues viendo en la pantalla de la cámara.</li>
+        <li><b>Solo se ha probado en Windows y con la Pocket 4.</b> En Mac, en Linux y con otros modelos no se ha probado.</li>
+        <li><b>No pasa los límites de la cámara.</b> Si su menú no ofrece un modo, la consola tampoco lo puede poner.</li>
+        <li><b>El aviso de «grabando» es una deducción.</b> La cámara no informa si está grabando, así que confirma en ella que el punto rojo esté encendido.</li>
+        <li><b>La consola está en español.</b> La versión en inglés viene después.</li>
+        <li><b>Hoy se instala con Python.</b> No hace falta saber programar: la guía de abajo te lleva paso a paso.</li>
+      </ul>
+    </section>
+
+    <section class="seccion" id="instalacion" aria-labelledby="instalacion-titulo">
+      <p class="eyebrow">Instalación</p>
+      <h2 id="instalacion-titulo">Instálala <span>paso a paso</span></h2>
+      <p class="intro">Se hace una sola vez. Necesitas una PC con Windows 10 u 11 y Bluetooth, un cable USB-C que pase datos (no solo carga) y la cámara con batería.</p>
+
+      <ol class="pasos">
+        <li>
+          <h3>Instala Python</h3>
+          <p>Descárgalo de <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">python.org</a> (la versión 3.12 o una más nueva). En la primera pantalla del instalador marca la casilla <b>«Add python.exe to PATH»</b> y luego presiona <b>Install Now</b>.</p>
+        </li>
+        <li>
+          <h3>Descarga Cabina</h3>
+          <p>En la <a href="https://github.com/Dagel4k/cabina" data-repo>página del proyecto en GitHub</a>, presiona el botón verde <b>Code</b> y luego <b>Download ZIP</b>. Descomprime la carpeta donde quieras, por ejemplo en Documentos.</p>
+        </li>
+        <li>
+          <h3>Instala lo que necesita</h3>
+          <p>Abre la carpeta, haz clic en la barra de direcciones de arriba, escribe <b>cmd</b> y presiona Enter. Se abre una ventana negra en esa carpeta. Pega esto y presiona Enter:</p>
+          <div class="codigo"><code>pip install -r requirements.txt</code><button type="button" class="copiar" data-copiar="pip install -r requirements.txt">Copiar</button></div>
+          <p class="pista">Si dice que no reconoce «pip», cierra la ventana y vuelve a instalar Python con la casilla del paso 1 marcada.</p>
+        </li>
+        <li class="paso-zadig">
+          <h3>Dale a Windows el driver de la cámara</h3>
+          <p>Windows ve la cámara, pero no tiene cómo mandarle órdenes por esa conexión. Zadig le instala un driver genérico (WinUSB) solo a una parte de la cámara; las demás no se tocan.</p>
+          <ol class="subpasos">
+            <li>Conecta la cámara a la PC con el cable USB-C y enciéndela.</li>
+            <li>Descarga y abre <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.</li>
+            <li>En el menú <b>Options</b>, marca <b>List All Devices</b>.</li>
+            <li>En la lista de arriba elige <b>BULK Interface (Interface 4)</b>.</li>
+            <li>A la derecha de la flecha deja <b>WinUSB</b> y presiona <b>Install Driver</b> (o <b>Replace Driver</b>).</li>
+          </ol>
+          <span class="nota nota-zadig" aria-hidden="true">solo la primera vez</span>
+          <p class="pista">Para deshacerlo: en el Administrador de dispositivos, desinstala esa interfaz y marca «Intentar quitar el controlador de este dispositivo».</p>
+        </li>
+        <li>
+          <h3>Abre la consola</h3>
+          <p>Con el Bluetooth de la PC encendido (no hace falta emparejar la cámara), en la misma ventana negra pega:</p>
+          <div class="codigo"><code>python -m cabina</code><button type="button" class="copiar" data-copiar="python -m cabina">Copiar</button></div>
+          <p class="pista">Se abre sola en tu navegador. Si no, entra a <b>http://127.0.0.1:8765</b>. Para cerrarla, cierra la ventana negra.</p>
+        </li>
+        <li>
+          <h3>Un ajuste en la cámara</h3>
+          <p>En el menú de la cámara pon <b>Auto apagado</b> en <b>Nunca</b>. Si no, la cámara se apaga sola a los pocos minutos aunque la consola esté abierta.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="seccion" id="preguntas" aria-labelledby="preguntas-titulo">
+      <p class="eyebrow">Preguntas</p>
+      <h2 id="preguntas-titulo">Preguntas <span>frecuentes</span></h2>
+      <div class="preguntas">
+        <details>
+          <summary>¿Cuesta algo?</summary>
+          <p>No. Es gratis y de código abierto, con licencia MIT: puedes usarla, revisarla y modificarla.</p>
+        </details>
+        <details>
+          <summary>¿Es una app de DJI?</summary>
+          <p>No. Es un proyecto independiente, sin relación con DJI ni respaldo de su parte.</p>
+        </details>
+        <details>
+          <summary>¿Le hace algo a mi cámara?</summary>
+          <p>No modifica su firmware ni le instala nada: le manda los mismos ajustes que cambias en su menú. Aun así, es una herramienta no oficial, así que úsala bajo tu responsabilidad, y ten en cuenta que DJI podría considerarlo al revisar una garantía.</p>
+        </details>
+        <details>
+          <summary>¿Necesito la app de DJI o el celular?</summary>
+          <p>Para usar Cabina, no. Si tu cámara es nueva y DJI te pide activarla, hazlo primero como indica DJI.</p>
+        </details>
+        <details>
+          <summary>¿Funciona con la Pocket 3 u otro modelo?</summary>
+          <p>Por ahora está comprobada solo con la Osmo Pocket 4, así que con otros modelos no se sabe si responde.</p>
+        </details>
+        <details>
+          <summary>¿Funciona en Mac o Linux?</summary>
+          <p>Todavía no está comprobado. Las piezas que usa también existen para Mac y Linux, pero la guía y las pruebas de hoy son de Windows.</p>
+        </details>
+        <details>
+          <summary>¿Necesita internet?</summary>
+          <p>Solo para instalarla. Después, la consola corre en tu PC y habla con la cámara por USB y Bluetooth, sin internet.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cierre" aria-labelledby="cierre-titulo">
+      <h2 id="cierre-titulo">Tu Pocket 4, <span>desde la PC</span></h2>
+      <a class="boton boton-crema" href="https://github.com/Dagel4k/cabina" data-repo>Descargar en GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Cabina es un proyecto de <a href="https://daniel-pereda.dev/">Daniel Pereda</a>, desarrollador web y de software.</p>
+    <p class="pie-legal">Proyecto independiente, sin relación con DJI. DJI, Osmo y Osmo Pocket son marcas de SZ DJI Technology Co., Ltd. Código con licencia MIT.</p>
+  </footer>
+
+  <script src="../pagina.js" defer></script>
+</body>
+</html>

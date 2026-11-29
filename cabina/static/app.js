@@ -1,4 +1,4 @@
-// Osmo Studio — consola de control
+// Cabina — consola de control
 const $ = (s) => document.querySelector(s);
 const api = (p, opt) => fetch(p, opt).then((r) => r.json());
 const post = (p, body) =>

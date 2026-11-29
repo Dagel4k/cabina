@@ -1,18 +1,22 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Controla la DJI Osmo Pocket 4 desde la PC · Osmo Studio</title>
-  <meta name="description" content="Herramienta gratis para cambiar resolución, exposición y gimbal de tu Osmo Pocket 4 desde la PC y grabar sin tocar la cámara. Con guía de instalación paso a paso." />
-  <link rel="canonical" href="https://osmo.daniel-pereda.dev/" />
+  <title>Cabina: control your DJI Osmo Pocket 4 from your PC</title>
+  <meta name="description" content="Free tool to change resolution, exposure and gimbal on your Osmo Pocket 4 from your PC, and record without touching the camera. With a step-by-step install guide." />
+  <link rel="canonical" href="https://cabina.daniel-pereda.dev/" />
+  <link rel="alternate" hreflang="en" href="https://cabina.daniel-pereda.dev/" />
+  <link rel="alternate" hreflang="es" href="https://cabina.daniel-pereda.dev/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://cabina.daniel-pereda.dev/" />
   <meta name="theme-color" content="#f5f3ed" />
   <meta property="og:type" content="website" />
-  <meta property="og:locale" content="es_MX" />
-  <meta property="og:url" content="https://osmo.daniel-pereda.dev/" />
-  <meta property="og:title" content="Controla la DJI Osmo Pocket 4 desde la PC" />
-  <meta property="og:description" content="Cambia resolución, exposición y gimbal desde el navegador y graba sin tocar la cámara. Gratis y de código abierto." />
-  <meta property="og:image" content="https://osmo.daniel-pereda.dev/img/og.jpg" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Cabina" />
+  <meta property="og:url" content="https://cabina.daniel-pereda.dev/" />
+  <meta property="og:title" content="Cabina: control your DJI Osmo Pocket 4 from your PC" />
+  <meta property="og:description" content="Change resolution, exposure and gimbal from your browser and record without touching the camera. Free and open source." />
+  <meta property="og:image" content="https://cabina.daniel-pereda.dev/img/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -24,49 +28,50 @@
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "@id": "https://osmo.daniel-pereda.dev/#app",
-    "name": "Osmo Studio",
-    "url": "https://osmo.daniel-pereda.dev/",
-    "description": "Consola local para controlar una DJI Osmo Pocket 4 desde la PC: resolución, cuadros por segundo, exposición, gimbal, grabación, presets y lista de tomas, con el estado real de la cámara en vivo.",
+    "@id": "https://cabina.daniel-pereda.dev/#app",
+    "name": "Cabina",
+    "url": "https://cabina.daniel-pereda.dev/",
+    "description": "Local console to control a DJI Osmo Pocket 4 from a PC: resolution, frame rate, exposure, gimbal, recording, presets and a shot list, with the camera's real state shown live.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "inLanguage": "es",
+    "inLanguage": "en",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "screenshot": "https://osmo.daniel-pereda.dev/img/consola.jpg",
-    "author": { "@type": "Person", "@id": "https://daniel-pereda.dev/#person", "name": "Daniel Pereda", "url": "https://daniel-pereda.dev/" }
+    "screenshot": "https://cabina.daniel-pereda.dev/img/consola.jpg",
+    "author": { "@type": "Person", "@id": "https://daniel-pereda.dev/#person", "name": "Daniel Pereda", "url": "https://daniel-pereda.dev/en" }
   }
   </script>
 </head>
 <body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#content">Skip to content</a>
 
   <header class="encabezado">
-    <a class="marca" href="/" aria-label="Osmo Studio, inicio"><span class="marca-logo" aria-hidden="true"></span>Osmo <span>Studio</span></a>
-    <nav class="menu" aria-label="Secciones">
-      <a href="#que-hace">Qué hace</a>
-      <a href="#instalacion">Instalación</a>
-      <a href="#preguntas">Preguntas</a>
+    <a class="marca" href="/" aria-label="Cabina, home"><span class="marca-logo" aria-hidden="true"></span>Cabina</a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
     </nav>
-    <a class="boton boton-chico" href="https://github.com/Dagel4k/osmo-control" data-repo>Descargar <span aria-hidden="true">↗</span></a>
+    <a class="idioma" href="/es/" hreflang="es" lang="es">Español</a>
+    <a class="boton boton-chico" href="https://github.com/Dagel4k/cabina" data-repo>Download <span aria-hidden="true">↗</span></a>
   </header>
 
-  <main id="contenido">
-    <section class="inicio" aria-labelledby="titulo">
+  <main id="content">
+    <section class="inicio" aria-labelledby="title">
       <div class="inicio-texto">
-        <p class="eyebrow">Gratis · Código abierto · Windows</p>
-        <h1 id="titulo"><span class="linea"><span>Controla tu</span></span> <span class="linea"><span>Osmo Pocket 4</span></span> <span class="linea linea-azul"><span>desde la PC</span></span></h1>
-        <p class="inicio-desc">Cambia resolución, exposición y gimbal desde el navegador, y graba sin tocar la cámara. Ves lo que la cámara tiene puesto, leído de ella misma.</p>
+        <p class="eyebrow">Free · Open source · Windows</p>
+        <h1 id="title"><span class="linea"><span>Control your</span></span> <span class="linea"><span>Osmo Pocket 4</span></span> <span class="linea linea-azul"><span>from your PC</span></span></h1>
+        <p class="inicio-desc">Change resolution, exposure and the gimbal from your browser, and record without touching the camera. You see what the camera is actually set to, read back from the camera itself.</p>
         <div class="botones">
-          <a class="boton boton-azul" href="https://github.com/Dagel4k/osmo-control" data-repo>Descargar en GitHub <span aria-hidden="true">↗</span></a>
-          <a class="boton boton-linea" href="#instalacion">Ver cómo se instala <span aria-hidden="true">↓</span></a>
+          <a class="boton boton-azul" href="https://github.com/Dagel4k/cabina" data-repo>Download on GitHub <span aria-hidden="true">↗</span></a>
+          <a class="boton boton-linea" href="#install">See how to install <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="inicio-nota">Para Windows 10 y 11. Proyecto independiente, no es de DJI.</p>
+        <p class="inicio-nota">For Windows 10 and 11. An independent project, not made by DJI.</p>
       </div>
       <figure class="inicio-visual">
-        <img src="img/consola.jpg" width="2560" height="1520" alt="Osmo Studio abierto en el navegador: arriba, en un panel oscuro, la resolución, los cuadros por segundo, el ISO, el obturador y el balance de blancos que tiene la cámara; a la derecha, los botones de modo, Grabar y Parar." fetchpriority="high" />
-        <figcaption class="nota nota-visor" aria-hidden="true">esto lo lee de la cámara
+        <img src="img/consola.jpg" width="2560" height="1520" alt="Cabina open in a browser: a dark panel at the top shows the camera's resolution, frame rate, ISO, shutter and white balance; on the right, the mode buttons and Record and Stop." fetchpriority="high" />
+        <figcaption class="nota nota-visor" aria-hidden="true">read straight from the camera
           <svg width="56" height="48" viewBox="0 0 56 48" fill="none"><path d="M48 4C44 22 30 36 10 42M10 42l5-10M10 42l11 1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </figcaption>
       </figure>
@@ -75,175 +80,163 @@
     <div class="cinta" aria-hidden="true">
       <svg viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false">
         <path id="cinta-curva" class="cinta-fondo" d="M-120 210 C 260 20, 620 300, 980 130 S 1500 30, 1620 120" />
-        <text dy="22"><textPath href="#cinta-curva" startOffset="-50%">Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar · Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar · Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar · Resolución · Cuadros · ISO · Obturador · Gimbal · Grabar ·<animate attributeName="startOffset" from="-50%" to="0%" dur="40s" repeatCount="indefinite" /></textPath></text>
+        <text dy="22"><textPath href="#cinta-curva" startOffset="-50%">Resolution · Frame rate · ISO · Shutter · Gimbal · Record · Resolution · Frame rate · ISO · Shutter · Gimbal · Record · Resolution · Frame rate · ISO · Shutter · Gimbal · Record · Resolution · Frame rate · ISO · Shutter · Gimbal · Record ·<animate attributeName="startOffset" from="-50%" to="0%" dur="40s" repeatCount="indefinite" /></textPath></text>
       </svg>
     </div>
 
-    <section class="seccion" id="que-hace" aria-labelledby="que-hace-titulo">
-      <p class="eyebrow">Qué hace</p>
-      <h2 id="que-hace-titulo">Lo que puedes hacer <span>desde la PC</span></h2>
+    <section class="seccion" id="features" aria-labelledby="features-title">
+      <p class="eyebrow">Features</p>
+      <h2 id="features-title">What you can do <span>from your PC</span></h2>
       <div class="rejilla">
         <article>
           <span class="numero">01</span>
-          <h3>Ver lo que tiene puesto</h3>
-          <p>Resolución, cuadros, ISO, obturador, EV y balance de blancos, leídos de la cámara por Bluetooth. Si cambias algo en la cámara, también lo ves en la PC.</p>
+          <h3>See the camera's settings</h3>
+          <p>Resolution, frame rate, ISO, shutter, EV and white balance, read from the camera over Bluetooth. Change something on the camera and the PC shows it too.</p>
         </article>
         <article>
           <span class="numero">02</span>
-          <h3>Formato de video</h3>
-          <p>4K y 1080 horizontales, 3K y 1080 verticales, a 24, 25, 30, 48, 50 o 60 cuadros por segundo. La cámara solo acepta lo que su propio menú permite.</p>
+          <h3>Video format</h3>
+          <p>4K and 1080 horizontal, 3K and 1080 vertical, at 24, 25, 30, 48, 50 or 60 fps. The camera only accepts what its own menu allows.</p>
         </article>
         <article>
           <span class="numero">03</span>
-          <h3>Exposición</h3>
-          <p>Manual, con ISO y obturador, o automática con corrección de EV. El balance de blancos va en grados Kelvin o en automático.</p>
+          <h3>Exposure</h3>
+          <p>Manual with ISO and shutter, or auto with EV compensation. White balance in Kelvin or on auto.</p>
         </article>
         <article>
           <span class="numero">04</span>
           <h3>Gimbal</h3>
-          <p>Gira, inclina y rota la cámara con el mouse o con las flechas del teclado. Al soltar, se detiene, y la velocidad la eliges tú.</p>
+          <p>Pan, tilt and roll with the mouse or the arrow keys. Let go and it stops, at the speed you pick.</p>
         </article>
         <article>
           <span class="numero">05</span>
-          <h3>Grabar y tomar fotos</h3>
-          <p>Botones grandes y atajos de teclado: R empieza a grabar, Espacio para y P toma una foto. También cambia entre video, foto, cámara lenta y timelapse.</p>
+          <h3>Record and take photos</h3>
+          <p>Big buttons and keyboard shortcuts: R starts recording, Space stops and P takes a photo. It also switches between video, photo, slow motion and timelapse.</p>
         </article>
         <article>
           <span class="numero">06</span>
-          <h3>Presets y lista de tomas</h3>
-          <p>Guarda un look con nombre y vuelve a ponerlo de un clic. Arma la lista de tomas de tu rodaje, cada una con sus ajustes, y márcalas conforme las grabas.</p>
+          <h3>Presets and a shot list</h3>
+          <p>Save a look by name and bring it back in one click. Build the shot list for your shoot, each shot with its settings, and tick them off as you record.</p>
         </article>
       </div>
     </section>
 
-    <section class="seccion seccion-set" aria-labelledby="set-titulo">
+    <section class="seccion seccion-set" aria-labelledby="set-title">
       <div>
-        <p class="eyebrow">Para quién</p>
-        <h2 id="set-titulo">Para cuando la cámara <span>ya está montada</span></h2>
+        <p class="eyebrow">Who it's for</p>
+        <h2 id="set-title">For when the camera <span>is already mounted</span></h2>
       </div>
       <div class="set-texto">
-        <p>Si grabas clases, un podcast, reseñas o transmisiones con la Pocket 4 fija en el escritorio, cada ajuste te obliga a estirarte hasta su pantallita o a sacar el celular. Con Osmo Studio conectas la cámara a la PC por USB-C y la manejas desde el teclado que ya tienes enfrente.</p>
-        <p>Antes de una toma ves en grande cómo está configurada, y si guardaste un preset, el mismo look vuelve igual al día siguiente.</p>
+        <p>If you record lessons, a podcast, reviews or streams with the Pocket 4 fixed on your desk, every setting change means reaching for its tiny screen or picking up your phone. With Cabina you plug the camera into your PC over USB-C and drive it from the keyboard in front of you.</p>
+        <p>Before a take you see its configuration in large type, and a saved preset brings the same look back the next day.</p>
       </div>
     </section>
 
-    <section class="seccion seccion-limites" aria-labelledby="limites-titulo">
-      <p class="eyebrow">Antes de descargarla</p>
-      <h2 id="limites-titulo">Lo que todavía <span>no hace</span></h2>
+    <section class="seccion seccion-limites" aria-labelledby="limits-title">
+      <p class="eyebrow">Before you download</p>
+      <h2 id="limits-title">What it doesn't <span>do yet</span></h2>
       <ul class="limites">
-        <li><b>No muestra la imagen.</b> Es un panel de control: el encuadre lo sigues viendo en la pantalla de la cámara.</li>
-        <li><b>Solo se ha probado en Windows y con la Pocket 4.</b> En Mac, en Linux y con otros modelos no se ha probado.</li>
-        <li><b>No pasa los límites de la cámara.</b> Si su menú no ofrece un modo, la consola tampoco lo puede poner.</li>
-        <li><b>El aviso de «grabando» es una deducción.</b> La cámara no informa si está grabando, así que confirma en ella que el punto rojo esté encendido.</li>
-        <li><b>Hoy se instala con Python.</b> No hace falta saber programar: la guía de abajo te lleva paso a paso.</li>
+        <li><b>It doesn't show the picture.</b> It's a control panel: you still frame the shot on the camera's own screen.</li>
+        <li><b>The console is in Spanish for now.</b> An English version is next; the controls are the usual camera terms.</li>
+        <li><b>Only tested on Windows with the Pocket 4.</b> Mac, Linux and other models haven't been tested.</li>
+        <li><b>It can't go past the camera's limits.</b> If its menu doesn't offer a mode, the console can't set it either.</li>
+        <li><b>The "recording" badge is an inference.</b> The camera doesn't report whether it's recording, so check the red dot on the camera.</li>
+        <li><b>For now you install it with Python.</b> No coding needed: the guide below walks you through it.</li>
       </ul>
     </section>
 
-    <section class="seccion" id="instalacion" aria-labelledby="instalacion-titulo">
-      <p class="eyebrow">Instalación</p>
-      <h2 id="instalacion-titulo">Instálala <span>paso a paso</span></h2>
-      <p class="intro">Se hace una sola vez. Necesitas una PC con Windows 10 u 11 y Bluetooth, un cable USB-C que pase datos (no solo carga) y la cámara con batería.</p>
+    <section class="seccion" id="install" aria-labelledby="install-title">
+      <p class="eyebrow">Install</p>
+      <h2 id="install-title">Install it <span>step by step</span></h2>
+      <p class="intro">You only do this once. You need a Windows 10 or 11 PC with Bluetooth, a USB-C cable that carries data (not just power) and a charged camera.</p>
 
       <ol class="pasos">
         <li>
-          <h3>Instala Python</h3>
-          <p>Descárgalo de <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">python.org</a> (la versión 3.12 o una más nueva). En la primera pantalla del instalador marca la casilla <b>«Add python.exe to PATH»</b> y luego presiona <b>Install Now</b>.</p>
+          <h3>Install Python</h3>
+          <p>Get it from <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">python.org</a> (version 3.12 or newer). On the installer's first screen, tick <b>"Add python.exe to PATH"</b>, then click <b>Install Now</b>.</p>
         </li>
         <li>
-          <h3>Descarga Osmo Studio</h3>
-          <p>En la <a href="https://github.com/Dagel4k/osmo-control" data-repo>página del proyecto en GitHub</a>, presiona el botón verde <b>Code</b> y luego <b>Download ZIP</b>. Descomprime la carpeta donde quieras, por ejemplo en Documentos.</p>
+          <h3>Download Cabina</h3>
+          <p>On the <a href="https://github.com/Dagel4k/cabina" data-repo>project's GitHub page</a>, click the green <b>Code</b> button, then <b>Download ZIP</b>. Unzip the folder anywhere, for example in Documents.</p>
         </li>
         <li>
-          <h3>Instala lo que necesita</h3>
-          <p>Abre la carpeta, haz clic en la barra de direcciones de arriba, escribe <b>cmd</b> y presiona Enter. Se abre una ventana negra en esa carpeta. Pega esto y presiona Enter:</p>
-          <div class="codigo"><code>pip install -r requirements.txt</code><button type="button" class="copiar" data-copiar="pip install -r requirements.txt">Copiar</button></div>
-          <p class="pista">Si dice que no reconoce «pip», cierra la ventana y vuelve a instalar Python con la casilla del paso 1 marcada.</p>
+          <h3>Install what it needs</h3>
+          <p>Open the folder, click the address bar at the top, type <b>cmd</b> and press Enter. A black window opens in that folder. Paste this and press Enter:</p>
+          <div class="codigo"><code>pip install -r requirements.txt</code><button type="button" class="copiar" data-copiar="pip install -r requirements.txt">Copy</button></div>
+          <p class="pista">If it says "pip" isn't recognized, close the window and reinstall Python with the box from step 1 ticked.</p>
         </li>
         <li class="paso-zadig">
-          <h3>Dale a Windows el driver de la cámara</h3>
-          <p>Windows ve la cámara, pero no tiene cómo mandarle órdenes por esa conexión. Zadig le instala un driver genérico (WinUSB) solo a una parte de la cámara; las demás no se tocan.</p>
+          <h3>Give Windows the camera driver</h3>
+          <p>Windows sees the camera but has no way to send it commands over that connection. Zadig installs a generic driver (WinUSB) on one part of the camera only; the others are left alone.</p>
           <ol class="subpasos">
-            <li>Conecta la cámara a la PC con el cable USB-C y enciéndela.</li>
-            <li>Descarga y abre <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.</li>
-            <li>En el menú <b>Options</b>, marca <b>List All Devices</b>.</li>
-            <li>En la lista de arriba elige <b>BULK Interface (Interface 4)</b>.</li>
-            <li>A la derecha de la flecha deja <b>WinUSB</b> y presiona <b>Install Driver</b> (o <b>Replace Driver</b>).</li>
+            <li>Connect the camera to the PC with the USB-C cable and turn it on.</li>
+            <li>Download and open <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.</li>
+            <li>In the <b>Options</b> menu, tick <b>List All Devices</b>.</li>
+            <li>In the list at the top, choose <b>BULK Interface (Interface 4)</b>.</li>
+            <li>To the right of the arrow, leave <b>WinUSB</b> and click <b>Install Driver</b> (or <b>Replace Driver</b>).</li>
           </ol>
-          <span class="nota nota-zadig" aria-hidden="true">solo la primera vez</span>
-          <p class="pista">Para deshacerlo: en el Administrador de dispositivos, desinstala esa interfaz y marca «Intentar quitar el controlador de este dispositivo».</p>
+          <span class="nota nota-zadig" aria-hidden="true">first time only</span>
+          <p class="pista">To undo it: in Device Manager, uninstall that interface and tick "Attempt to remove the driver for this device".</p>
         </li>
         <li>
-          <h3>Abre la consola</h3>
-          <p>Con el Bluetooth de la PC encendido (no hace falta emparejar la cámara), en la misma ventana negra pega:</p>
-          <div class="codigo"><code>python -m osmo_studio</code><button type="button" class="copiar" data-copiar="python -m osmo_studio">Copiar</button></div>
-          <p class="pista">Se abre sola en tu navegador. Si no, entra a <b>http://127.0.0.1:8765</b>. Para cerrarla, cierra la ventana negra.</p>
+          <h3>Open the console</h3>
+          <p>With your PC's Bluetooth on (no need to pair the camera), paste this in the same black window:</p>
+          <div class="codigo"><code>python -m cabina</code><button type="button" class="copiar" data-copiar="python -m cabina">Copy</button></div>
+          <p class="pista">It opens in your browser on its own. If not, go to <b>http://127.0.0.1:8765</b>. To close it, close the black window.</p>
         </li>
         <li>
-          <h3>Un ajuste en la cámara</h3>
-          <p>En el menú de la cámara pon <b>Auto apagado</b> en <b>Nunca</b>. Si no, la cámara se apaga sola a los pocos minutos aunque la consola esté abierta.</p>
+          <h3>One camera setting</h3>
+          <p>In the camera's menu, set <b>Auto Power Off</b> to <b>Never</b>. Otherwise the camera turns itself off after a few minutes, even with the console open.</p>
         </li>
       </ol>
     </section>
 
-    <section class="seccion" id="preguntas" aria-labelledby="preguntas-titulo">
-      <p class="eyebrow">Preguntas</p>
-      <h2 id="preguntas-titulo">Preguntas <span>frecuentes</span></h2>
+    <section class="seccion" id="faq" aria-labelledby="faq-title">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Common <span>questions</span></h2>
       <div class="preguntas">
         <details>
-          <summary>¿Cuesta algo?</summary>
-          <p>No. Es gratis y de código abierto, con licencia MIT: puedes usarla, revisarla y modificarla.</p>
+          <summary>Does it cost anything?</summary>
+          <p>No. It's free and open source under the MIT license, so you can use it, read the code and change it.</p>
         </details>
         <details>
-          <summary>¿Es una app de DJI?</summary>
-          <p>No. Es un proyecto independiente, sin relación con DJI ni respaldo de su parte.</p>
+          <summary>Is this a DJI app?</summary>
+          <p>No. It's an independent project, not affiliated with or endorsed by DJI.</p>
         </details>
         <details>
-          <summary>¿Le hace algo a mi cámara?</summary>
-          <p>No modifica su firmware ni le instala nada: le manda los mismos ajustes que cambias en su menú. Aun así, es una herramienta no oficial, así que úsala bajo tu responsabilidad, y ten en cuenta que DJI podría considerarlo al revisar una garantía.</p>
+          <summary>Does it do anything to my camera?</summary>
+          <p>It doesn't modify the firmware or install anything on the camera; it sends the same settings you change in its menu. It's still an unofficial tool, so use it at your own risk, and keep in mind DJI could take it into account in a warranty claim.</p>
         </details>
         <details>
-          <summary>¿Necesito la app de DJI o el celular?</summary>
-          <p>Para usar Osmo Studio, no. Si tu cámara es nueva y DJI te pide activarla, hazlo primero como indica DJI.</p>
+          <summary>Do I need the DJI app or a phone?</summary>
+          <p>Not to use Cabina. If your camera is new and DJI asks you to activate it, do that first the way DJI says.</p>
         </details>
         <details>
-          <summary>¿Funciona con la Pocket 3 u otro modelo?</summary>
-          <p>Por ahora está comprobada solo con la Osmo Pocket 4, así que con otros modelos no se sabe si responde.</p>
+          <summary>Does it work with the Pocket 3 or other models?</summary>
+          <p>So far it has only been checked with the Osmo Pocket 4, so with other models there's no way to know yet.</p>
         </details>
         <details>
-          <summary>¿Funciona en Mac o Linux?</summary>
-          <p>Todavía no está comprobado. Las piezas que usa también existen para Mac y Linux, pero la guía y las pruebas de hoy son de Windows.</p>
+          <summary>Does it work on Mac or Linux?</summary>
+          <p>Not checked yet. The pieces it uses exist for Mac and Linux too, but today's guide and testing are for Windows.</p>
         </details>
         <details>
-          <summary>¿Necesita internet?</summary>
-          <p>Solo para instalarla. Después, la consola corre en tu PC y habla con la cámara por USB y Bluetooth, sin internet.</p>
+          <summary>Does it need the internet?</summary>
+          <p>Only to install it. After that the console runs on your PC and talks to the camera over USB and Bluetooth, offline.</p>
         </details>
       </div>
     </section>
 
-    <section class="cierre" aria-labelledby="cierre-titulo">
-      <h2 id="cierre-titulo">Tu Pocket 4, <span>desde la PC</span></h2>
-      <a class="boton boton-crema" href="https://github.com/Dagel4k/osmo-control" data-repo>Descargar en GitHub <span aria-hidden="true">↗</span></a>
+    <section class="cierre" aria-labelledby="closing-title">
+      <h2 id="closing-title">Your Pocket 4, <span>from your PC</span></h2>
+      <a class="boton boton-crema" href="https://github.com/Dagel4k/cabina" data-repo>Download on GitHub <span aria-hidden="true">↗</span></a>
     </section>
   </main>
 
   <footer class="pie">
-    <p>Osmo Studio es un proyecto de <a href="https://daniel-pereda.dev/">Daniel Pereda</a>, desarrollador web y de software.</p>
-    <p class="pie-legal">Proyecto independiente, sin relación con DJI. DJI, Osmo y Osmo Pocket son marcas de SZ DJI Technology Co., Ltd. Código con licencia MIT.</p>
+    <p>Cabina is a project by <a href="https://daniel-pereda.dev/en">Daniel Pereda</a>, web and software developer.</p>
+    <p class="pie-legal">Independent project, not affiliated with DJI. DJI, Osmo and Osmo Pocket are trademarks of SZ DJI Technology Co., Ltd. Code under the MIT license.</p>
   </footer>
 
-  <script>
-    // Copiar los comandos de instalación. Sin el permiso del portapapeles, el botón no hace nada y el texto sigue a la vista.
-    document.querySelectorAll(".copiar").forEach((boton) => {
-      boton.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(boton.dataset.copiar);
-          boton.textContent = "Copiado";
-          setTimeout(() => (boton.textContent = "Copiar"), 1800);
-        } catch (_) {}
-      });
-    });
-    // La cinta se mueve con SMIL; con «reducir movimiento» se detiene.
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".cinta svg").pauseAnimations();
-  </script>
+  <script src="pagina.js" defer></script>
 </body>
 </html>

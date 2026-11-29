@@ -2,7 +2,7 @@
 
 Cada plano: {id, name, note, profile, done}. El profile es un perfil de cámara
 como el de los presets (resolution/fps/iso/shutter/ev/wb/mode/exposure_mode) y se
-aplica con osmo_studio.presets.apply_preset. A diferencia de los presets (dict sin
+aplica con cabina.presets.apply_preset. A diferencia de los presets (dict sin
 orden), aquí el orden importa (es la secuencia de rodaje) y cada plano se marca hecho.
 """
 
@@ -10,7 +10,9 @@ import json
 import os
 import uuid
 
-DEFAULT_PATH = os.path.join(os.path.expanduser("~"), ".osmo-studio", "shots.json")
+from .presets import data_dir
+
+DEFAULT_PATH = os.path.join(data_dir(), "shots.json")
 
 
 class ShotStore:

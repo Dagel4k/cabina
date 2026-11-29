@@ -3,7 +3,7 @@
 import sys, os, threading
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from osmo_studio.camera_service import CameraService
+from cabina.camera_service import CameraService
 
 
 def test_do_routes_to_camera(fake_camera, fake_factory):

@@ -23,7 +23,7 @@ def create_app(service=None, store=None, shots=None):
     service = service or CameraService()
     store = store or PresetStore()
     shots = shots or ShotStore()
-    app = FastAPI(title="Osmo Studio")
+    app = FastAPI(title="Cabina")
     app.state.service = service
     app.state.store = store
     app.state.shots = shots
@@ -164,7 +164,7 @@ def create_app(service=None, store=None, shots=None):
         idx = os.path.join(STATIC_DIR, "index.html")
         if os.path.exists(idx):
             return FileResponse(idx)
-        return JSONResponse({"ok": True, "app": "Osmo Studio", "ui": "pendiente"})
+        return JSONResponse({"ok": True, "app": "Cabina", "ui": "pendiente"})
 
     if os.path.isdir(STATIC_DIR):
         app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

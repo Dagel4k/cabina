@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://osmo.daniel-pereda.dev/sitemap.xml
+Sitemap: https://cabina.daniel-pereda.dev/sitemap.xml
