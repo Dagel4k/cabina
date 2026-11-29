@@ -4,17 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Osmo Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233354e8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f5f3ed'/%3E%3C/svg%3E" />
+  <link rel="preload" href="/static/fonts/archivo-condensada-850.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <header class="topbar">
-    <div class="brand"><span class="logo">◉</span> Osmo <span class="brand-dim">Studio</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Osmo <span class="brand-dim">Studio</span></div>
     <div class="statusstrip">
-      <div class="stat"><span id="link-dot" class="dot"></span><span id="link-text" class="stat-sub">—</span></div>
-      <div class="stat"><span class="stat-label">MODO</span><span id="mode-label" class="stat-val">—</span></div>
+      <div class="stat stat-link"><span id="link-dot" class="dot" aria-hidden="true"></span><span id="link-text" class="stat-sub">—</span></div>
+      <div class="stat"><span class="stat-label">Modo</span><span id="mode-label" class="stat-val">—</span></div>
       <div class="stat rec-stat">
         <span id="rec-badge" class="rec-badge">● REC</span>
         <span id="rec-note" class="rec-note"></span>
@@ -22,56 +24,66 @@
     </div>
   </header>
 
-  <div id="overlay" class="overlay hidden">
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
     <div class="overlay-card">
-      <div class="overlay-ico">⚠</div>
-      <h2>Cámara no alcanzable</h2>
+      <p class="eyebrow">Sin conexión con la cámara</p>
+      <h2 id="overlay-title">Conecta la cámara</h2>
+      <ol class="pasos">
+        <li>Enciende la Osmo Pocket 4.</li>
+        <li>Conéctala a la PC con un cable USB-C que pase datos (no solo carga).</li>
+        <li>En Windows, la primera vez: instala el driver <b>WinUSB</b> en «BULK Interface (Interface 4)» con
+          <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.
+          <span class="nota nota-overlay" aria-hidden="true">solo una vez</span></li>
+      </ol>
       <p id="overlay-reason" class="muted"></p>
-      <p class="hint">Conecta la Osmo Pocket 4 por USB-C y enciéndela. En Windows,
-        asigna el driver <b>WinUSB</b> a “BULK Interface (Interface 4)” con
-        <a href="https://zadig.akeo.ie" target="_blank" rel="noreferrer">Zadig</a>.</p>
       <button id="retry" class="primary">Reintentar</button>
     </div>
   </div>
 
   <main class="stage">
-    <!-- fila de acción principal -->
-    <section class="hero">
-      <div class="hero-modes" id="modes">
-        <button data-mode="video" class="chip">Video</button>
-        <button data-mode="photo" class="chip">Foto</button>
-        <button data-mode="slowmo" class="chip">Slow&nbsp;Mo</button>
-        <button data-mode="timelapse" class="chip">Timelapse</button>
-      </div>
-      <div class="hero-actions">
-        <button id="rec" class="btn-rec">● REC</button>
-        <button id="stop" class="btn-stop">■ STOP</button>
-        <button id="photo" class="btn-photo">◉ Foto</button>
-      </div>
-    </section>
+    <div class="deck">
+      <!-- monitor EN VIVO (espejo real de la cámara por BLE): el protagonista -->
+      <section class="livebar" id="livebar" aria-label="Estado en vivo de la cámara">
+        <div class="live-head">
+          <span class="live-title">Lo que tiene la cámara</span>
+          <span id="mirror-tag" class="mirror-tag">espejo ○ sin BLE</span>
+        </div>
+        <div class="live-grid">
+          <div class="lv lv-wide"><span class="lv-k">Resolución</span><b class="lv-v" id="lv-res">—</b><i class="src" id="s-resolution"></i></div>
+          <div class="lv"><span class="lv-k">Cuadros/s</span><b class="lv-v" id="lv-fps">—</b><i class="src" id="s-fps"></i></div>
+          <div class="lv"><span class="lv-k">ISO</span><b class="lv-v" id="lv-iso">—</b><i class="src" id="s-iso"></i></div>
+          <div class="lv"><span class="lv-k">Obturador</span><b class="lv-v" id="lv-shutter">—</b><i class="src" id="s-shutter"></i></div>
+          <div class="lv"><span class="lv-k">EV</span><b class="lv-v" id="lv-ev">—</b><i class="src" id="s-ev"></i></div>
+          <div class="lv"><span class="lv-k">Balance</span><b class="lv-v" id="lv-wb">—</b><i class="src" id="s-white_balance"></i></div>
+          <div class="lv"><span class="lv-k">Exposición</span><b class="lv-v" id="lv-exp">—</b><i class="src" id="s-exposure_mode"></i></div>
+        </div>
+        <p class="live-legend"><i class="src ble"></i>leído de la cámara <i class="src pc"></i>fijado desde la PC <span class="legend-sep">—</span> sin dato</p>
+      </section>
 
-    <!-- barra de estado EN VIVO (espejo real de la cámara por BLE) -->
-    <section class="livebar" id="livebar" aria-label="Estado en vivo de la cámara">
-      <div class="live-head">
-        <span class="live-title">◉ ESTADO EN VIVO</span>
-        <span class="live-legend"><i class="src ble"></i>en vivo&nbsp;·&nbsp;<i class="src pc"></i>desde PC&nbsp;·&nbsp;— sin dato</span>
-        <span id="mirror-tag" class="mirror-tag">espejo ○ sin BLE</span>
-      </div>
-      <div class="live-grid">
-        <div class="lv"><span class="lv-k">RES</span><b class="lv-v" id="lv-res">—</b><i class="src" id="s-resolution"></i></div>
-        <div class="lv"><span class="lv-k">FPS</span><b class="lv-v" id="lv-fps">—</b><i class="src" id="s-fps"></i></div>
-        <div class="lv"><span class="lv-k">ISO</span><b class="lv-v" id="lv-iso">—</b><i class="src" id="s-iso"></i></div>
-        <div class="lv"><span class="lv-k">OBT</span><b class="lv-v" id="lv-shutter">—</b><i class="src" id="s-shutter"></i></div>
-        <div class="lv"><span class="lv-k">EV</span><b class="lv-v" id="lv-ev">—</b><i class="src" id="s-ev"></i></div>
-        <div class="lv"><span class="lv-k">WB</span><b class="lv-v" id="lv-wb">—</b><i class="src" id="s-white_balance"></i></div>
-        <div class="lv"><span class="lv-k">EXP</span><b class="lv-v" id="lv-exp">—</b><i class="src" id="s-exposure_mode"></i></div>
-      </div>
-    </section>
+      <!-- acción principal: modo y grabar -->
+      <section class="hero" aria-label="Modo y grabación">
+        <div>
+          <p class="eyebrow">Modo</p>
+          <div class="hero-modes" id="modes">
+            <button data-mode="video" class="chip">Video</button>
+            <button data-mode="photo" class="chip">Foto</button>
+            <button data-mode="slowmo" class="chip">Cámara lenta</button>
+            <button data-mode="timelapse" class="chip">Timelapse</button>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="rec" class="btn-rec"><span class="rec-dot" aria-hidden="true"></span>Grabar</button>
+          <button id="stop" class="btn-stop"><span class="stop-sq" aria-hidden="true"></span>Parar</button>
+          <button id="photo" class="btn-photo">Tomar foto</button>
+        </div>
+        <span class="nota nota-rec" aria-hidden="true"><svg width="34" height="26" viewBox="0 0 34 26" fill="none"><path d="M30 24C20 22 9 16 6 4M6 4 2 11M6 4l6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>o con R, Espacio y P</span>
+      </section>
+    </div>
 
     <div class="cards">
       <section class="card">
         <h3>Video</h3>
-        <div class="field"><label>Resolución</label>
+        <div class="field"><label for="res">Resolución</label>
           <select id="res">
             <optgroup label="Horizontal">
               <option value="4k">4K · horizontal</option>
@@ -82,68 +94,69 @@
               <option value="1080_vert">1080 · vertical</option>
             </optgroup>
           </select></div>
-        <div class="field"><label>Cuadros/s</label>
+        <div class="field"><label for="fps">Cuadros por segundo</label>
           <select id="fps"></select></div>
-        <button id="apply-video" class="wide">Aplicar</button>
-        <p class="hint">Cada resolución lleva su orientación. Si la cámara está física en vertical,
-          las horizontales se rechazan (y al revés): gírala para la otra orientación.</p>
+        <button id="apply-video" class="wide">Aplicar video</button>
+        <p class="hint">Si la cámara está de pie (vertical), solo acepta las resoluciones verticales, y acostada solo las horizontales. Si te rechaza una, gírala.</p>
       </section>
 
       <section class="card">
         <h3>Exposición <span class="tag" id="exp-tag">ajustar desde PC</span></h3>
-        <div class="field"><label>Modo</label>
+        <div class="field"><label for="expmode">Modo</label>
           <select id="expmode"><option value="manual">Manual</option><option value="auto">Auto</option></select></div>
-        <div class="field"><label>ISO</label><select id="iso"></select></div>
-        <div class="field"><label>Obturador</label><select id="shutter"></select></div>
-        <div class="field"><label>EV</label>
+        <div class="field"><label for="iso">ISO</label><select id="iso"></select></div>
+        <div class="field"><label for="shutter">Obturador</label><select id="shutter"></select></div>
+        <div class="field"><label for="ev">EV</label>
           <input id="ev" type="number" min="-3" max="3" step="0.33" value="0" /></div>
-        <div class="field"><label>WB (K)</label>
+        <div class="field"><label for="wb">Balance de blancos (K)</label>
           <span class="wb"><input id="wb" type="number" min="2000" max="10000" step="100" value="5600" />
           <button id="wb-auto" class="mini">Auto</button></span></div>
         <button id="apply-exp" class="wide">Aplicar exposición</button>
+        <p class="hint">En Manual eliges ISO y obturador. En Auto la cámara los decide y tú corriges el brillo con EV.</p>
       </section>
 
       <section class="card gimbal-card">
         <h3>Gimbal</h3>
         <div class="pad">
-          <button class="g up"    data-axis="pitch" data-dir="1">▲</button>
-          <button class="g left"  data-axis="yaw"   data-dir="-1">◀</button>
-          <button class="g center" id="g-center">⊙</button>
-          <button class="g right" data-axis="yaw"   data-dir="1">▶</button>
-          <button class="g down"  data-axis="pitch" data-dir="-1">▼</button>
+          <button class="g up"    data-axis="pitch" data-dir="1" aria-label="Inclinar arriba">▲</button>
+          <button class="g left"  data-axis="yaw"   data-dir="-1" aria-label="Girar a la izquierda">◀</button>
+          <button class="g center" id="g-center" aria-label="Centro">⊙</button>
+          <button class="g right" data-axis="yaw"   data-dir="1" aria-label="Girar a la derecha">▶</button>
+          <button class="g down"  data-axis="pitch" data-dir="-1" aria-label="Inclinar abajo">▼</button>
         </div>
         <div class="roll-row">
-          <button class="g roll" data-axis="roll" data-dir="-1">⟲</button>
-          <input id="g-speed" type="range" min="10" max="120" value="45" />
-          <button class="g roll" data-axis="roll" data-dir="1">⟳</button>
+          <button class="g roll" data-axis="roll" data-dir="-1" aria-label="Rotar a la izquierda">⟲</button>
+          <label class="speed"><span>Velocidad</span><input id="g-speed" type="range" min="10" max="120" value="45" /></label>
+          <button class="g roll" data-axis="roll" data-dir="1" aria-label="Rotar a la derecha">⟳</button>
         </div>
-        <p class="hint">Mantén presionado, o usa las flechas del teclado.</p>
+        <p class="hint">Mantén presionado un botón, o usa las flechas del teclado. Al soltar, se detiene.</p>
       </section>
 
       <section class="card">
         <h3>Presets</h3>
         <div class="preset-new">
-          <input id="preset-name" placeholder="nombre del look…" />
+          <input id="preset-name" aria-label="Nombre del preset" placeholder="Nombre del look, p. ej. «entrevista»" />
           <button id="preset-save" class="primary">Guardar</button>
         </div>
-        <p class="hint">Guarda los ajustes actuales del panel como un look.</p>
+        <p class="hint">Guarda lo que tienes elegido en Video y Exposición para volver a ponerlo de un clic.</p>
         <ul id="preset-list" class="presets"></ul>
       </section>
 
       <section class="card shots-card">
-        <h3>Shot-list</h3>
+        <h3>Lista de tomas</h3>
         <div class="preset-new">
-          <input id="shot-name" placeholder="nombre del plano…" />
+          <input id="shot-name" aria-label="Nombre de la toma" placeholder="Nombre de la toma" />
           <button id="shot-add" class="primary">Añadir</button>
         </div>
-        <input id="shot-note" class="shot-note-in" placeholder="nota (opcional): encuadre, acción…" />
-        <p class="hint">Guarda el plano con los ajustes actuales del panel. Aplícalos de un clic y marca lo grabado.</p>
+        <input id="shot-note" class="shot-note-in" aria-label="Nota de la toma" placeholder="Nota (opcional): encuadre, acción…" />
+        <p class="hint">Cada toma guarda los ajustes del panel. Aplícala de un clic y márcala cuando la grabes.</p>
         <ul id="shot-list" class="shots"></ul>
       </section>
     </div>
+
     <footer class="hotkeys">
-      <span>Atajos:</span>
-      <kbd>R</kbd> grabar · <kbd>S</kbd>/<kbd>Espacio</kbd> parar · <kbd>P</kbd> foto ·
+      <span>Atajos</span>
+      <kbd>R</kbd> grabar · <kbd>S</kbd> o <kbd>Espacio</kbd> parar · <kbd>P</kbd> foto ·
       <kbd>1</kbd>–<kbd>4</kbd> modos · <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> gimbal
     </footer>
   </main>
