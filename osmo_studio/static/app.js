@@ -11,6 +11,25 @@ const SHUTTER = ["1/24","1/30","1/50","1/60","1/100","1/120","1/250","1/500",
                  "1/1000","1/2000","1/4000","1/8000"];
 const RES_LABEL = { "4k":"4K horizontal", "1080":"1080 horizontal", "3k_vert":"3K vertical", "1080_vert":"1080 vertical" };
 
+// --- sincronizar los controles al estado real (una vez al conectar el espejo) ---
+let liveSynced = false;
+function resValue(label) {
+  if (!label) return null;
+  if (/4k/i.test(label)) return "4k";
+  if (/3k/i.test(label)) return "3k_vert";
+  if (/1080/.test(label)) return /vert/i.test(label) ? "1080_vert" : "1080";
+  return null;
+}
+function syncControlsToLive(st) {
+  const rv = resValue(st.resolution); if (rv) $("#res").value = rv;
+  if (st.fps != null) $("#fps").value = st.fps;
+  if (st.exposure_mode === "auto" || st.exposure_mode === "manual") { $("#expmode").value = st.exposure_mode; gateExposure(); }
+  if (ISO.includes(Number(st.iso))) $("#iso").value = Number(st.iso);
+  if (SHUTTER.includes(st.shutter)) $("#shutter").value = st.shutter;
+  if (typeof st.ev === "number") $("#ev").value = st.ev;
+  if (typeof st.white_balance === "number") $("#wb").value = st.white_balance;
+}
+
 const fill = (el, items) =>
   (el.innerHTML = items.map((v) => `<option value="${v}">${v}</option>`).join(""));
 
@@ -39,14 +58,13 @@ function render(st) {
   const rs = (st.recording || {}).state;
   const b = $("#rec-badge");
   b.classList.toggle("on", rs === "on");
-  $("#rec-note").textContent = rs === "on" ? "inferido · verifica en cámara"
-    : rs === "unknown" ? "estado incierto" : "";
-  // reflejar en los controles sólo si el valor en vivo es una opción válida
-  if (ISO.includes(Number(st.iso))) $("#iso").value = Number(st.iso);
-  if (SHUTTER.includes(st.shutter)) $("#shutter").value = st.shutter;
-  if (typeof st.white_balance === "number") $("#wb").value = st.white_balance;
+  // solo avisamos cuando SÍ está grabando (es inferido); en reposo, nada de alarmas
+  $("#rec-note").textContent = rs === "on" ? "inferido · verifica en cámara" : "";
   document.querySelectorAll("#modes button").forEach((x) =>
     x.classList.toggle("active", x.dataset.mode === st.mode));
+  // sincroniza los controles al estado REAL una vez, al conectar el espejo
+  if (!(st.ble && st.ble.connected)) liveSynced = false;
+  else if (!liveSynced && st.exposure_mode) { syncControlsToLive(st); liveSynced = true; }
   renderLive(st);
 }
 
