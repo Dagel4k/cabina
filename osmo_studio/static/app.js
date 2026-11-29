@@ -111,6 +111,8 @@ function gateExposure() {
   $("#iso").closest(".field").classList.toggle("disabled", !manual);
   $("#shutter").closest(".field").classList.toggle("disabled", !manual);
   $("#ev").closest(".field").classList.toggle("disabled", manual); // EV sólo fuera de Manual
+  // también deshabilitados de verdad: el teclado no entra y los lectores de pantalla lo anuncian
+  $("#iso").disabled = !manual; $("#shutter").disabled = !manual; $("#ev").disabled = manual;
 }
 
 function wire() {
@@ -167,7 +169,7 @@ async function loadShots() {
     const li = document.createElement("li");
     li.className = "shot" + (s.done ? " done" : "");
     const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = s.done;
-    chk.title = "marcar grabado";
+    chk.title = "marcar grabado"; chk.setAttribute("aria-label", `Marcar «${s.name}» como grabada`);
     chk.onchange = async () => { await post(`/api/shots/${s.id}/done`, { done: chk.checked }); loadShots(); };
     const info = document.createElement("div"); info.className = "shot-info";
     const nm = document.createElement("span"); nm.className = "shot-name"; nm.textContent = `${i + 1}. ${s.name}`;
