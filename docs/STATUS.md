@@ -9,7 +9,7 @@
   Test `exploration/coexist.py`: con BLE conectado y empujando estado, abrir USB y mandar un
   comando (gimbal_stop) **NO corta el push BLE** (Fase A 97 frames/3s → Fase B post-USB 101 frames/3s,
   fps=60 estable, BLE vivo todo el tiempo). ⇒ los dos transportes coexisten de verdad.
-  - **Receta de LECTURA fiable por BLE** (`exploration/read_ble.py`): escanear por nombre
+  - **Receta de LECTURA fiable por BLE** (`tools/read_ble.py`): escanear por nombre
     (`OsmoPocket4-XXXX`), conectar, `start_notify(fff4)` + `start_notify(fff5)`, `write fff4 [01,00]`,
     auth **simple** = `0x07/0x45` con `PackString("000000000000000")+PackString("0000")` **(SIN el paso
     `0x07/0x39 f6`)**. Entonces la cámara empuja ~32 frames/s con `flag=0x00`: `0x02/0x81` (shot params,
@@ -53,7 +53,7 @@
   `0x02/0x18` por **USB-C, iface 4** (host USB `0x2a` → cámara `0x01`), con payload de **5 bytes
   `[res_code, fps_code, 0, 0, 0]`**, la cámara **cambia de modo de grabación** (Daniel confirmó el
   cambio en pantalla). Respuesta `0x00` = combo (res,fps) soportado y aplicado; `0xee` = combo no
-  soportado/ inválido en el contexto actual. Herramienta: `exploration/usb_duml.py setvideo <res> <fps>`.
+  soportado/ inválido en el contexto actual. Herramienta: `tools/usb_duml.py setvideo <res> <fps>`.
   Requiere WinUSB (Zadig) en la iface 4 (y 5–7). fps = identidad (`0x03`=30, `0x01`=24).
   **Mapa de códigos (confirmado en pantalla):** fps `0x01`/`0x03`/`0x06` = 24/30/60; res horizontal
   `0x10`=**4K**, `0x0a`=1080(por confirmar); res vertical `0x6c`=**3K vertical**, `0x42`=otro vertical.
@@ -109,7 +109,7 @@ El comando y el payload ya se saben. Lo único que falta es **el transporte que 
 `0x18`**: el SDK lo manda por `BaseAbstraction::SendSetPack` = el enlace principal (USB BULK o la
 sesión Wi-Fi), NO el endpoint BLE `fff5`/DM36X (que solo ack-ea `00`).
 
-### Recon USB hecho (2026-11-28) — `exploration/usb_duml.py`
+### Recon USB hecho (2026-11-28) — `tools/usb_duml.py`
 
 Con la cámara por USB-C, `usb_duml.py enum` mapeó `2CA3:0020`, config 1, 9 interfaces:
 

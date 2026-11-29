@@ -38,13 +38,16 @@ Verificado (2026-11-28): `Cabina-Setup-0.1.0.exe` (15 MB) instala en silencio
 la cámara" y "Desinstalar Cabina"; abierto desde el acceso directo de Inicio, conecta USB + BLE
 con la Pocket 4 real y los dos WebSockets funcionan.
 
-## Distribución y la landing (para el sistema de portafolios)
+## Publicar una versión
 
-- El instalador **no va en el repo** (`installer/Output/` está ignorado). Opciones: GitHub
-  Release (requiere repo público) o alojar el archivo aparte. Decisión de Daniel.
-- Cuando haya enlace de descarga, la landing debe cambiar en los dos idiomas: hoy dice que
-  "se instala con Python"; pasa a "descarga e instala `Cabina-Setup.exe`", con el aviso de
-  SmartScreen (primera vez: Más información → Ejecutar de todas formas) y el paso de Zadig.
+El instalador **no va en el repo** (`installer/Output/` está ignorado); se sube como asset de un
+GitHub Release con nombre fijo, para que el enlace `releases/latest/download/Cabina-Setup.exe`
+siempre apunte a la última versión:
+
+```powershell
+Copy-Item installer\Output\Cabina-Setup-0.1.0.exe "$env:TEMP\Cabina-Setup.exe"
+gh release create v0.1.0 "$env:TEMP\Cabina-Setup.exe" --title "Cabina 0.1.0" --notes-file <notas>
+```
 
 ## Pendiente / límites
 

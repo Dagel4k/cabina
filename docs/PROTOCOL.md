@@ -201,7 +201,7 @@ Wi-Fi `7001` session** once its register/subscribe handshake is understood. Succ
 
 ## 10. PC control CONFIRMED over USB — recipe, code map, and the cap verdict
 
-Working end-to-end on real hardware (2026-11-28). Tool: `exploration/usb_duml.py`.
+Working end-to-end on real hardware (2026-11-28). Tool: `tools/usb_duml.py`.
 
 **Transport / recipe:**
 - USB-C, **interface 4** (the 5 vendor BULK interfaces 3–7 need WinUSB via Zadig; iface 4 is the live

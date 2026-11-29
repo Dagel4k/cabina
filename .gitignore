@@ -29,3 +29,8 @@ exploration/
 build/
 dist/
 installer/Output/
+
+# notas internas de trabajo (no públicas)
+docs/superpowers/
+docs/prototipo/
+docs/HANDOFF-*.md

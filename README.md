@@ -8,6 +8,13 @@ protocol.
 Website and step-by-step install guide: **[cabina.daniel-pereda.dev](https://cabina.daniel-pereda.dev)**
 (English and Spanish).
 
+**Download (Windows):** [Cabina-Setup.exe](https://github.com/Dagel4k/cabina/releases/latest/download/Cabina-Setup.exe)
+— no Python needed. Windows may warn the first time because the installer isn't code-signed
+(*More info → Run anyway*). Or run it from source on any OS (below).
+
+**Help it grow:** it works on the Pocket 4 today; other Pocket models and Osmo cameras speak the
+same protocol. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Built for a **fixed studio setup**: plug the camera into the computer and drive it precisely and
 repeatably — the kind of control, and the live read-back, the phone app doesn't give you.
 
@@ -25,6 +32,8 @@ the camera's *actual* state live**, so when you change something it's reflected,
 not guessed.
 
 ## Cabina (the console)
+
+From source:
 
 ```bash
 pip install -r requirements.txt
@@ -105,8 +114,13 @@ would require modifying signed firmware — out of scope. Details in [docs/STATU
 - `osmo/ble_decode.py` — pure decoders for the state payloads.
 - `cabina/` — the local web console (FastAPI + vanilla HTML/CSS/JS): `camera_service.py`
   (owns USB + BLE), `server.py` (REST + WebSockets), `presets.py`, `shots.py`, `static/`.
-- `tools/` — BLE telemetry tools (scan, listen, capture, log parser).
-- `docs/` — `PROTOCOL.md`, `CONTROL.md`, `STATUS.md`, `DUML_COMMANDS.md` (320-command table).
+- `tools/` — BLE and USB tools: scan, listen, live-state reader (`read_ble.py`), USB interface
+  map + raw DUML (`usb_duml.py`), btsnoop log parsers.
+- `docs/` — `PROTOCOL.md`, `CONTROL.md`, `STATUS.md`, `DUML_COMMANDS.md` (320-command table),
+  `BUILD-windows.md` (installer).
+
+Some notes mention `exploration/…` scripts: one-off reverse-engineering scratch that held
+device-specific data, so it isn't published. The reusable ones live in `tools/`.
 
 ## Tests
 
@@ -128,6 +142,11 @@ python -m pytest            # runs against a FakeCamera — no hardware needed
       attitude decode).
 - [ ] Decode battery / SD indicators from the state push.
 - [ ] Mobile build on top of `osmo.control`.
+
+## Contributing
+
+Ports to other DJI cameras, decoding the remaining Pocket 4 fields, and macOS/Linux testing are the
+most useful help. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Credits
 

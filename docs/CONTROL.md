@@ -2,7 +2,7 @@
 
 Canal confirmado: **USB-C, interface 4**, host USB **`0x2a`** → cámara **`0x01`** (gimbal `0x04`),
 DUML sobre BULK. **Librería:** [`osmo/control.py`](../osmo/control.py) (`Pocket4` + CLI
-`python -m osmo.control …`). Herramienta de bajo nivel: [`exploration/usb_duml.py`](../exploration/usb_duml.py).
+`python -m osmo.control …`). Herramienta de bajo nivel: [`tools/usb_duml.py`](../tools/usb_duml.py).
 Requiere WinUSB (Zadig) en la interface 4. Respuesta `0x00` = aceptado/aplicado; `0xee` = combo/param no soportado en el contexto;
 `0xe0`/`0xe3`/`0xd9` = rechazos varios (falta payload correcto o modo).
 
@@ -56,7 +56,7 @@ with Pocket4() as cam:
     cam.set_white_balance(5600); cam.pan(30, 1.0)
 ```
 
-Bajo nivel: `python exploration/usb_duml.py enum|setvideo|record|send …`
+Bajo nivel: `python tools/usb_duml.py enum|setvideo|record|send …`
 
 ## Siguiente
 
